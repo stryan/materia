@@ -69,6 +69,11 @@ func Test_SourceConfig_Validation(t *testing.T) {
 		URL:  "https://git.example.com/user/materia",
 	}
 	assert.Nil(t, cfg.Validate())
+	cfg = SourceConfig{
+		Kind: "git",
+		URL:  "git@git.forge.com:user/materia",
+	}
+	assert.Nil(t, cfg.Validate())
 }
 
 func Test_SourceConfig_Redaction(t *testing.T) {
