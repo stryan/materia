@@ -61,7 +61,7 @@ func Test_SourceConfig_Validation(t *testing.T) {
 	assert.NotNil(t, cfg.Validate())
 	cfg = SourceConfig{
 		Kind: "git",
-		URL:  "b\adurl",
+		URL:  "schema://b\adurl",
 	}
 	assert.NotNil(t, cfg.Validate())
 	cfg = SourceConfig{
@@ -75,6 +75,12 @@ func Test_SourceConfig_Redaction(t *testing.T) {
 	cfg := SourceConfig{
 		Kind: "git",
 		URL:  "https://user:hunter2@git.example.com/user/materia",
+	}
+	assert.NotContains(t, cfg.String(), "hunter2")
+
+	cfg = SourceConfig{
+		Kind: "git",
+		URL:  "user:hunter2@git.example.com:user/materia",
 	}
 	assert.NotContains(t, cfg.String(), "hunter2")
 }

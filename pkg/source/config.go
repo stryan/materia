@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
+	"strings"
 
 	"github.com/knadh/koanf/v2"
 )
@@ -21,18 +23,24 @@ func NewSourceConfig(k *koanf.Koanf) (SourceConfig, error) {
 	return sc, nil
 }
 
-func (c SourceConfig) String() string {
-	safeURL := "redacted-url"
-	u, err := url.Parse(c.URL)
-	if err == nil {
-		safeURL = u.Redacted()
-	}
+var (
+	userinfo    = regexp.MustCompile(`(://)[^/?#\s]*@`)
+	scpPassword = regexp.MustCompile(`^([^@/:\s]+:)[^@/\s]*(@[^/:\s]+:)`)
+)
 
-	return fmt.Sprintf("Kind: %v\nURL: %v\n", c.Kind, safeURL)
+func RedactURL(raw string) string {
+	if strings.Contains(raw, "://") {
+		return userinfo.ReplaceAllString(raw, "${1}xxxxx@")
+	}
+	return scpPassword.ReplaceAllString(raw, "${1}xxxxx${2}")
+}
+
+func (c SourceConfig) String() string {
+	return fmt.Sprintf("Kind: %v\nURL: %v\n", c.Kind, RedactURL(c.URL))
 }
 
 func (c SourceConfig) Validate() error {
-	if c.URL != "" {
+	if c.URL != "" && strings.Contains(c.URL, "://") {
 		_, err := url.Parse(c.URL)
 		if err != nil {
 			return fmt.Errorf("source url is invalid: %w", err)
