@@ -44,7 +44,7 @@ func serverMateria(ctx context.Context, k *koanf.Koanf, sc *ServerConfig) (*mate
 		return nil, fmt.Errorf("error validating config: %w", err)
 	}
 
-	src, err := commands.BuildSource(k)
+	src, err := commands.BuildSource(k, c)
 	if err != nil {
 		return nil, err
 	}

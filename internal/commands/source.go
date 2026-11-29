@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/knadh/koanf/v2"
@@ -11,25 +12,14 @@ import (
 	"primamateria.systems/materia/pkg/source/oci"
 )
 
-func BuildSource(k *koanf.Koanf) (source.Source, error) {
-	c, err := materia.NewConfig(k)
-	if err != nil {
-		return nil, fmt.Errorf("error parsing config: %w", err)
-	}
-	sourceDir := c.SourceDir
-	rawSourceConfig := k.Cut("source")
-	var sourceConfig source.SourceConfig
-	sourceConfig.URL = rawSourceConfig.String("url")
-	sourceConfig.Kind = rawSourceConfig.String("kind")
-
-	err = sourceConfig.Validate()
-	if err != nil {
-		return nil, err
+func BuildSource(k *koanf.Koanf, mc *materia.MateriaConfig) (source.Source, error) {
+	if k == nil || mc == nil {
+		return nil, errors.New("missing config to build source")
 	}
 	var source source.Source
-	switch sourceConfig.Kind {
+	switch mc.SourceConfig.Kind {
 	case "git":
-		config, err := git.NewConfig(k, sourceDir, sourceConfig.URL)
+		config, err := git.NewConfig(k, mc.SourceDir, mc.SourceConfig.URL)
 		if err != nil {
 			return nil, fmt.Errorf("error creating git config: %w", err)
 		}
@@ -38,7 +28,7 @@ func BuildSource(k *koanf.Koanf) (source.Source, error) {
 			return nil, fmt.Errorf("invalid git source: %w", err)
 		}
 	case "local":
-		config, err := local.NewConfig(k, sourceDir, sourceConfig.URL)
+		config, err := local.NewConfig(k, mc.SourceDir, mc.SourceConfig.URL)
 		if err != nil {
 			return nil, fmt.Errorf("error creating local file config: %w", err)
 		}
@@ -47,7 +37,7 @@ func BuildSource(k *koanf.Koanf) (source.Source, error) {
 			return nil, fmt.Errorf("invalid local file source: %w", err)
 		}
 	case "oci":
-		config, err := oci.NewConfig(k, sourceDir, sourceConfig.URL)
+		config, err := oci.NewConfig(k, mc.SourceDir, mc.SourceConfig.URL)
 		if err != nil {
 			return nil, fmt.Errorf("error creating OCI config: %w", err)
 		}
@@ -56,7 +46,7 @@ func BuildSource(k *koanf.Koanf) (source.Source, error) {
 			return nil, fmt.Errorf("invalid OCI source: %w", err)
 		}
 	default:
-		return nil, fmt.Errorf("invalid source kind %v for %v", sourceConfig.Kind, sourceConfig.URL)
+		return nil, fmt.Errorf("invalid source kind %v for %v", mc.SourceConfig.Kind, mc.SourceConfig.URL)
 	}
 	return source, nil
 }

@@ -16,6 +16,7 @@ import (
 	"primamateria.systems/materia/pkg/notify"
 	"primamateria.systems/materia/pkg/planner"
 	"primamateria.systems/materia/pkg/services"
+	"primamateria.systems/materia/pkg/source"
 )
 
 type MateriaConfig struct {
@@ -37,6 +38,7 @@ type MateriaConfig struct {
 	Rootless         bool                        `toml:"rootless"`
 	Attributes       string                      `toml:"attributes"`
 	CommandPodman    bool                        `toml:"podman_command"`
+	SourceConfig     source.SourceConfig         `toml:"source"`
 	AgeConfig        *age.Config                 `toml:"age"`
 	FileConfig       *fileattrs.Config           `toml:"file"`
 	SopsConfig       *sops.Config                `toml:"sops"`
@@ -93,6 +95,11 @@ func NewConfig(k *koanf.Koanf) (*MateriaConfig, error) {
 			return nil, err
 		}
 	}
+	c.SourceConfig, err = source.NewSourceConfig(k)
+	if err != nil {
+		return nil, err
+	}
+
 	c.ServicesConfig, err = services.NewServicesConfig(k)
 	if err != nil {
 		return nil, err
@@ -183,6 +190,9 @@ func (c *MateriaConfig) Validate() error {
 	if c.RemoteDir == "" {
 		return errors.New("need remote directory")
 	}
+	if err := c.SourceConfig.Validate(); err != nil {
+		return fmt.Errorf("invalid source config: %w", err)
+	}
 	if err := c.PlannerConfig.Validate(); err != nil {
 		return fmt.Errorf("invalid planner config: %w", err)
 	}
@@ -232,6 +242,8 @@ func (c *MateriaConfig) String() string {
 	}
 	result += c.RollbackConfig.String()
 	result += fmt.Sprintf("Rootless mode: %v\n", c.Rootless)
+	result += "\nSource Config: \n"
+	result += fmt.Sprintf("%v", c.SourceConfig.String())
 	result += "\nContainers Config: \n"
 	result += fmt.Sprintf("%v", c.ContainersConfig.String())
 	result += "\nServices Config: \n"

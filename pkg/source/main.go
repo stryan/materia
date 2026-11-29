@@ -2,7 +2,6 @@ package source
 
 import (
 	"context"
-	"errors"
 )
 
 type Source interface {
@@ -13,10 +12,6 @@ type Source interface {
 	Clean() error
 }
 
-type SourceConfig struct {
-	URL  string `toml:"url" json:"url" yaml:"url"`
-	Kind string `toml:"kind" json:"kind" yaml:"kind"`
-}
 type SyncOpts struct {
 	Revision string
 	Subpath  string
@@ -32,15 +27,4 @@ func (r SyncReport) CanRollback() bool {
 
 type SyncInspectReport struct {
 	SupportsRollback bool
-}
-
-func (c SourceConfig) String() string {
-	return ""
-}
-
-func (c SourceConfig) Validate() error {
-	if c.URL == "" {
-		return errors.New("need source URL")
-	}
-	return nil
 }

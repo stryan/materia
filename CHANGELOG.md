@@ -15,6 +15,7 @@ Best effort list of major changes and bugfixes
   - `Stopped=true|false` -> use `State = "lazy"` or `State = "inert"`. The former allows materia to still trigger the service. The latter blocks materia from touching it at all.
 
 ## Upcoming
+- feat: redacted source config now prints as part of `materia config`
 
 ## 0.8.3
 - release: release source tarballs now include correct version information

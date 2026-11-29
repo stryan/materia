@@ -18,7 +18,7 @@ func SetupFromCli(ctx context.Context, k *koanf.Koanf) (*materia.Materia, error)
 		return nil, fmt.Errorf("error validating config: %w", err)
 	}
 	materia.SetupLogger(c)
-	src, err := BuildSource(k)
+	src, err := BuildSource(k, c)
 	if err != nil {
 		return nil, err
 	}
