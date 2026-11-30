@@ -110,10 +110,9 @@ func NewGitSource(c *Config) (*GitSource, error) {
 		}
 
 		if privkey != "" {
-
 			var publicKeys *ssh.PublicKeys
 			if c.Insecure {
-				publicKeys, err = getPubKeys(c.PrivateKey, "", true)
+				publicKeys, err = getPubKeys(privkey, "", true)
 			} else {
 				hostsfile := c.KnownHosts
 				if hostsfile == "" {
@@ -151,9 +150,6 @@ func (g *GitSource) Sync(ctx context.Context, opts source.SyncOpts) (*source.Syn
 	// TODO refactor this to not be an ugly branch and double check all the opts
 	// are passed correctly
 	if opts.Revision == "" {
-		if err := g.ensureBranch(ctx, r, opts.Subpath); err != nil {
-			return nil, err
-		}
 		target := g.activeBranch
 		if target == "" {
 			var err error
@@ -164,16 +160,8 @@ func (g *GitSource) Sync(ctx context.Context, opts source.SyncOpts) (*source.Syn
 			}
 		}
 
-		current, err := GetCurrentBranchFromRepository(r)
-		if err != nil {
-			return nil, fmt.Errorf("error getting current branch: %w", err)
-		}
-
-		if current != fmt.Sprintf("refs/heads/%s", target) {
-			err = g.checkoutBranch(ctx, r, target, opts.Subpath)
-			if err != nil {
-				return nil, fmt.Errorf("failed to checkout branch: %w", err)
-			}
+		if err := g.ensureBranch(ctx, r, target, opts.Subpath); err != nil {
+			return nil, err
 		}
 		if err := g.pull(ctx, r, target); err != nil {
 			return nil, fmt.Errorf("unable to pull non-revisioned target: %w", err)
@@ -379,17 +367,7 @@ func (g *GitSource) pull(ctx context.Context, r *git.Repository, target string) 
 	return nil
 }
 
-func (g *GitSource) ensureBranch(ctx context.Context, r *git.Repository, subpath string) error {
-	target := g.activeBranch
-	if target == "" {
-		var err error
-		target, err = g.GetDefaultBranchFromRepository(r)
-		if err != nil {
-			log.Warn("error fetching default branch, using master: %w", err)
-			target = "master"
-		}
-	}
-
+func (g *GitSource) ensureBranch(ctx context.Context, r *git.Repository, target, subpath string) error {
 	current, err := GetCurrentBranchFromRepository(r)
 	if err != nil {
 		return fmt.Errorf("error getting current branch: %w", err)
