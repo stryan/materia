@@ -219,7 +219,7 @@ func (s *Server) update(ctx context.Context, opts *source.SyncOpts) (steps, tota
 			log.Info("Update skipped; no changes planned.")
 			return nil
 		}
-		log.Info("Executing the following plan: %v")
+		log.Info("Executing the following plan:")
 		for _, step := range plan.PrettyLines() {
 			log.Info(step)
 		}
@@ -235,7 +235,7 @@ func (s *Server) update(ctx context.Context, opts *source.SyncOpts) (steps, tota
 		case finalPlan != plan:
 			return fmt.Errorf("update rolled back, %v/%v steps completed", steps, total)
 		default:
-			log.Info("Update executed: %v/%v steps completed", steps, total)
+			log.Infof("Update executed: %v/%v steps completed", steps, total)
 		}
 		return nil
 	})

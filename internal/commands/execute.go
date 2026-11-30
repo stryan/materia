@@ -122,7 +122,7 @@ func RemoveCmd(ctx context.Context, k *koanf.Koanf, comp string) error {
 	}
 	defer func() {
 		if err := m.Close(); err != nil {
-			log.Warn("error closing materia: %w", err)
+			log.Warnf("error closing materia: %w", err)
 		}
 	}()
 
@@ -144,7 +144,7 @@ func CleanCmd(ctx context.Context, k *koanf.Koanf, force bool) error {
 	}
 	defer func() {
 		if err := m.Close(); err != nil {
-			log.Warn("error closing materia: %w", err)
+			log.Warnf("error closing materia: %w", err)
 		}
 	}()
 

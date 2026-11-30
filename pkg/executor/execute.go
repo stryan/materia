@@ -105,9 +105,15 @@ func (e *Executor) Execute(ctx context.Context, plan *plan.Plan) (int, error) {
 			})
 		}
 	}
-	finalServices := make(services.ServicesSlice)
+	finalState := struct {
+		finalServices services.ServicesSlice
+		badState      bool
+		mu            sync.RWMutex
+	}{
+		finalServices: make(services.ServicesSlice),
+		badState:      false,
+	}
 	var servWG sync.WaitGroup
-	badState := false
 	for _, v := range serviceDiffs {
 		serv := v.service
 		state := v.expected
@@ -116,30 +122,39 @@ func (e *Executor) Execute(ctx context.Context, plan *plan.Plan) (int, error) {
 			defer servWG.Done()
 			err := e.host.WaitUntilState(ctx, serv, state, v.timeout)
 			if err == nil {
-				finalServices[serv] = state
+				finalState.mu.Lock()
+				finalState.finalServices[serv] = state
+				finalState.mu.Unlock()
 				return
 			}
 			if !errors.Is(err, services.ErrOperationTimedOut) {
 				log.Warnf("Error waiting for final service %v check: %v", serv, err)
 			}
-			badState = true
+			finalState.mu.Lock()
+			finalState.badState = true
+			finalState.mu.Unlock()
 			fserv, err := e.host.GetService(ctx, serv)
 			if err != nil {
 				if errors.Is(err, services.ErrServiceNotFound) && state == services.StateInactive {
 					// nothing to do if the service is fully gone
 					return
 				}
-				finalServices[serv] = services.StateUnknown
+				finalState.mu.Lock()
+				finalState.finalServices[serv] = services.StateUnknown
+				finalState.mu.Unlock()
 				return
 			}
-			finalServices[serv] = fserv.State
+
+			finalState.mu.Lock()
+			finalState.finalServices[serv] = fserv.State
+			finalState.mu.Unlock()
 		}(serv, state)
 	}
 	servWG.Wait()
-	if badState {
+	if finalState.badState {
 		return steps, &ErrFinalStateUnhealthy{
 			Expected: expectedServices,
-			Actual:   finalServices,
+			Actual:   finalState.finalServices,
 		}
 	}
 	return steps, nil

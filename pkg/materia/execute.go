@@ -30,18 +30,18 @@ type ExecutionReport struct {
 
 // Execute always returns StepsCompleted in its ExecutionReport, even if it errors out
 func (m *Materia) Execute(ctx context.Context, aplan *plan.Plan) (ExecutionReport, error) {
+	if err := m.lock(ctx); err != nil {
+		return ExecutionReport{}, err
+	}
+	defer m.unlock()
+
 	defer func() {
 		if m.Executor.CleanupComponents {
 			m.validatePostExecute(ctx)
 		}
 	}()
 
-	if err := m.lock(ctx); err != nil {
-		return ExecutionReport{}, err
-	}
-
 	startTime := time.Now()
-	defer m.unlock()
 	steps, err := m.Executor.Execute(ctx, aplan)
 	report := ExecutionReport{
 		Timestamp:      startTime,
