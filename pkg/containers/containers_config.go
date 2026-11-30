@@ -2,13 +2,11 @@ package containers
 
 import (
 	"fmt"
-	"os"
 
 	"github.com/knadh/koanf/v2"
 )
 
 type ContainersConfig struct {
-	Remote        bool   `koanf:"remote"`
 	SecretsPrefix string `koanf:"secrets_prefix"`
 	Compression   string `koanf:"compression"`
 }
@@ -22,12 +20,11 @@ func NewContainersConfig(k *koanf.Koanf) (ContainersConfig, error) {
 }
 
 func (c ContainersConfig) String() string {
-	return fmt.Sprintf("Remote: %v\n Secrets Prefix: %v\n Compression: %v\n", c.Remote, c.SecretsPrefix, c.Compression)
+	return fmt.Sprintf("Secrets Prefix: %v\n Compression: %v\n", c.SecretsPrefix, c.Compression)
 }
 
 func DefaultContainersConfig() ContainersConfig {
 	return ContainersConfig{
-		Remote:        (os.Getenv("container") == "podman"),
 		SecretsPrefix: "materia-",
 		Compression:   "",
 	}

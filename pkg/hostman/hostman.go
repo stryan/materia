@@ -7,7 +7,6 @@ import (
 
 	"charm.land/log/v2"
 	"primamateria.systems/materia/pkg/containers"
-	"primamateria.systems/materia/pkg/containers/command"
 	"primamateria.systems/materia/pkg/containers/native"
 	"primamateria.systems/materia/pkg/repository"
 	"primamateria.systems/materia/pkg/services"
@@ -18,11 +17,10 @@ type HostmanConfig struct {
 	ContainersCfg containers.ContainersConfig
 	ServicesCfg   services.ServicesConfig
 
-	DataDir       string
-	QuadletDir    string
-	ScriptsDir    string
-	ServicesDir   string
-	CommandPodman bool
+	DataDir     string
+	QuadletDir  string
+	ScriptsDir  string
+	ServicesDir string
 }
 
 type HostManager struct {
@@ -42,19 +40,10 @@ func NewHostManager(ctx context.Context, c *HostmanConfig) (*HostManager, error)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create systemd manager: %w", err)
 	}
-	var cm containers.ContainerManager
-	if c.CommandPodman {
-		cm, err = command.NewCommandManager(c.ContainersCfg)
-		if err != nil {
-			sm.Close()
-			return nil, fmt.Errorf("failed to create podman command manager: %w", err)
-		}
-	} else {
-		cm, err = native.NewNativeManager(ctx, c.ContainersCfg)
-		if err != nil {
-			sm.Close()
-			return nil, fmt.Errorf("failed to create native podman manager: %w", err)
-		}
+	cm, err := native.NewNativeManager(ctx, c.ContainersCfg)
+	if err != nil {
+		sm.Close()
+		return nil, fmt.Errorf("failed to create podman manager: %w", err)
 	}
 	scriptRepo, err := repository.NewManagedDir(c.ScriptsDir, 0o755)
 	if err != nil {

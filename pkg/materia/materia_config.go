@@ -38,7 +38,6 @@ type MateriaConfig struct {
 	AppMode          bool                        `toml:"appmode"`
 	Rootless         bool                        `toml:"rootless"`
 	Attributes       string                      `toml:"attributes"`
-	CommandPodman    bool                        `toml:"podman_command"`
 	SourceConfig     source.SourceConfig         `toml:"source"`
 	AgeConfig        *age.Config                 `toml:"age"`
 	FileConfig       *fileattrs.Config           `toml:"file"`
@@ -129,7 +128,6 @@ func NewConfig(k *koanf.Koanf) (*MateriaConfig, error) {
 	}
 
 	c.Rootless = k.Bool("rootless")
-	c.CommandPodman = k.Bool("podman_command")
 
 	return c, nil
 }
@@ -158,7 +156,6 @@ func DefaultConfig() (*MateriaConfig, error) {
 		AppMode:          false,
 		Rootless:         false,
 		Attributes:       "",
-		CommandPodman:    false,
 		PlannerConfig:    planner.DefaultPlannerConfig(),
 		ExecutorConfig:   executor.ExecutorConfig{},
 		ServicesConfig:   services.DefaultServicesConfig(),

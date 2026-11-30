@@ -110,7 +110,7 @@ Enables `rootless` mode for Materia in a container. Causes materia to parse its 
 
 #### `MATERIA_APPMODE`/**appmode**
 
-Generate `.app` files with when installing quadlets to keep them compatibile with Podman 5 `podman quadlet commands`.
+Generate `.app` files with when installing quadlets to keep them compatible with Podman 5 `podman quadlet commands`.
 
 Soft-Deprecated: Podman 6 no longer uses `.app` files so this feature will not be updated
 
@@ -137,13 +137,6 @@ This feature currently works with the `git` and `oci` sources. When rolling back
 The setting value will determine what health check system to use. Currently the only supported option is "service": Materia will rollback if a service state change causes the service to enter the `failed` state or if the final service check reports a different state than expected.
 
 Valid options: "service".
-
-
-#### `MATERIA_PODMAN_COMMAND`/**podman_command**
-
-Fallback to using the old system of wrapping the `podman` command for container operations. Use if you're seeing errors accessing podman containers/secrets/volumes/etc.
-
-Will be removed in 0.8.
 
 ## See Also
 

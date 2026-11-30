@@ -22,7 +22,6 @@ func DoctorCmd(ctx context.Context, k *koanf.Koanf, remove bool) error {
 		ServicesDir:   c.ServiceDir,
 		ServicesCfg:   c.ServicesConfig,
 		ContainersCfg: c.ContainersConfig,
-		CommandPodman: c.CommandPodman,
 	}
 	hm, err := hostman.NewHostManager(ctx, hmc)
 	if err != nil {

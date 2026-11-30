@@ -30,7 +30,6 @@ compression = "zstd"
 	cfg, err := NewContainersConfig(k)
 	assert.Nil(t, err)
 
-	assert.Equal(t, true, cfg.Remote)
 	assert.Equal(t, "custom-", cfg.SecretsPrefix)
 	assert.Equal(t, "zstd", cfg.Compression)
 }
@@ -47,7 +46,6 @@ func Test_NewContainersConfig_Env(t *testing.T) {
 	cfg, err := NewContainersConfig(k)
 	assert.Nil(t, err)
 
-	assert.Equal(t, true, cfg.Remote)
 	assert.Equal(t, "custom-", cfg.SecretsPrefix)
 	assert.Equal(t, "zstd", cfg.Compression)
 }
@@ -61,21 +59,8 @@ func Test_NewContainersConfig_Defaults(t *testing.T) {
 	cfg, err := NewContainersConfig(k)
 	assert.Nil(t, err)
 
-	assert.Equal(t, false, cfg.Remote)
 	assert.Equal(t, "materia-", cfg.SecretsPrefix)
 	assert.Equal(t, "", cfg.Compression)
-}
-
-func Test_NewContainersConfig_RemoteDefaultFromEnv(t *testing.T) {
-	t.Setenv("container", "podman")
-
-	k, err := config.Load("", nil)
-	assert.Nil(t, err)
-
-	cfg, err := NewContainersConfig(k)
-	assert.Nil(t, err)
-
-	assert.Equal(t, true, cfg.Remote)
 }
 
 func Test_ContainersConfig_Validate(t *testing.T) {
