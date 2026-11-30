@@ -669,7 +669,7 @@ func defaultConfig(name string) *koanf.Koanf {
 		"file.base_dir":    "attributes",
 		"source.kind":      "local",
 		"source.url":       fmt.Sprintf("file:///root/tests/%v/source", name),
-		"lock":             "true",
+		"lock":             "file",
 		"executor.verbose": "true",
 	})
 }

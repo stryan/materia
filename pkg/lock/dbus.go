@@ -37,18 +37,11 @@ func NewDbusLocker(path string) (*DbusLock, error) {
 			}
 		}
 	} else {
-		conn, err := dbus.Dial(fmt.Sprintf("unix:path=%s", path))
+		conn, err := dbus.Connect("unix:path=" + path)
 		if err != nil {
 			return nil, err
 		}
-		if err := conn.Auth(nil); err != nil {
-			_ = conn.Close()
-			return nil, err
-		}
-		if err := conn.Hello(); err != nil {
-			_ = conn.Close()
-			return nil, err
-		}
+		l.conn = conn
 	}
 
 	return l, nil
@@ -73,25 +66,13 @@ func (l *DbusLock) LockOrWait(ctx context.Context) error {
 	if l.locked {
 		return nil
 	}
-	matchRule := dbus.WithMatchInterface("org.freedesktop.DBus")
-	err := l.conn.AddMatchSignal(
-		matchRule,
-		dbus.WithMatchMember("NameOwnerChanged"),
-		dbus.WithMatchArg(0, MateriaBusName),
-	)
-	if err != nil {
-		return err
-	}
+
+	signals := make(chan *dbus.Signal, 10)
+	l.conn.Signal(signals)
 	defer func() {
-		err := l.conn.AddMatchSignal(
-			matchRule,
-			dbus.WithMatchMember("NameOwnerChanged"),
-			dbus.WithMatchArg(0, MateriaBusName),
-		)
-		if err != nil {
-			log.Warn("Unable to cleanup materia lock watcher: %v", err)
-		}
+		l.conn.RemoveSignal(signals)
 	}()
+
 	reply, err := l.conn.RequestName(MateriaBusName, 0)
 	if err != nil {
 		return err
@@ -105,44 +86,26 @@ func (l *DbusLock) LockOrWait(ctx context.Context) error {
 	default:
 		return fmt.Errorf("unexpected dbus response when locking: %v", reply)
 	}
-	signals := make(chan *dbus.Signal, 10)
-	l.conn.Signal(signals)
-	defer func() {
-		l.conn.RemoveSignal(signals)
-	}()
-
-	for sig := range signals {
-		if sig.Name != "org.freedesktop.DBus.NameAcquired" {
-			continue
-		}
-		name, _ := sig.Body[0].(string)
-		if name == MateriaBusName {
-			log.Info("aquired materia lock")
-			l.locked = true
-			return nil
-		}
-	}
 	for {
 		select {
 		case <-ctx.Done():
 			_, err := l.conn.ReleaseName(MateriaBusName) // otherwise dbus will still give us the name
 			if err != nil {
-				return err
+				log.Warnf("failed to release queued name on cancel: %v", err)
 			}
+			return ctx.Err()
 		case sig, ok := <-signals:
 			if !ok {
-				return errors.New("dbus lock signal closed")
+				return errors.New("dbus lock signal channel closed during read")
 			}
-			if sig.Name != "org.freedesktop.DBus.NameAcquired" {
+			if sig.Name != "org.freedesktop.DBus.NameAcquired" || len(sig.Body) == 0 {
 				continue
 			}
-			name, _ := sig.Body[0].(string)
-			if name == MateriaBusName {
-				log.Info("aquired materia lock")
+			if name, ok := sig.Body[0].(string); ok && name == MateriaBusName {
+				log.Info("acquired materia lock")
 				l.locked = true
 				return nil
 			}
-
 		}
 	}
 }
@@ -151,12 +114,23 @@ func (l *DbusLock) Unlock() error {
 	if !l.locked {
 		return nil
 	}
-	_, err := l.conn.ReleaseName(MateriaBusName)
+	reply, err := l.conn.ReleaseName(MateriaBusName)
 	if err != nil {
 		return err
 	}
-	l.locked = false
-	return nil
+	switch reply {
+	case dbus.ReleaseNameReplyReleased:
+		l.locked = false
+		return nil
+	case dbus.ReleaseNameReplyNotOwner:
+		l.locked = false
+		return fmt.Errorf("attempted to unlock %s but not owner", MateriaBusName)
+	case dbus.ReleaseNameReplyNonExistent:
+		l.locked = false
+		return fmt.Errorf("attempted to unlock %s, lock does not exist", MateriaBusName)
+	default:
+		return fmt.Errorf("error unlocking %s: %v", MateriaBusName, reply)
+	}
 }
 
 func (l *DbusLock) Close() error {

@@ -131,14 +131,15 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 			return nil, fmt.Errorf("unable to create dbus locker: %w", err)
 		}
 
-	case "file":
-		l, err = lock.NewFileLock(filepath.Join(c.MateriaDir, "lockfile"))
+	case "file", "":
+		l, err = lock.NewFileLock(filepath.Join(c.MateriaDir, "lockfile"), 9001)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create file locker: %w", err)
 		}
-	default:
-		// maybe make a dummy lock
+	case "none":
 		l = nil
+	default:
+		return nil, fmt.Errorf("invalid lock setting: %v", c.Lock)
 	}
 	n, err := notify.NewNotifier(nc)
 	if err != nil {
