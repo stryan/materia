@@ -16,8 +16,9 @@ Best effort list of major changes and bugfixes
 
 ## Upcoming
 - feat: redacted source config now prints as part of `materia config`
-- change: fixed file based locking, enable file based locking by default
+- feat/change: fixed file based locking, enable file based locking by default
     - This is only relevant if you're running multiple materia/materia-related instances as the same user
+- feat: `lock_timeout` setting to determine in seconds how long to wait when attempted to grab shared materia lock
 - bugfix: improve dbus based locking
 
 ## 0.8.3

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os/user"
+	"time"
 
 	"charm.land/log/v2"
 	"github.com/godbus/dbus/v5"
@@ -13,17 +14,20 @@ import (
 const MateriaBusName = "systems.primamateria.materia"
 
 type DbusLock struct {
-	conn   *dbus.Conn
-	locked bool
+	conn    *dbus.Conn
+	locked  bool
+	timeout int
 }
 
-func NewDbusLocker(path string) (*DbusLock, error) {
+func NewDbusLocker(path string, timeout int) (*DbusLock, error) {
 	currentUser, err := user.Current()
 	if err != nil {
 		return nil, err
 	}
 	isRoot := currentUser.Username == "root"
-	l := &DbusLock{}
+	l := &DbusLock{
+		timeout: timeout,
+	}
 	if path == "" {
 		if isRoot {
 			l.conn, err = dbus.ConnectSystemBus()
@@ -86,9 +90,11 @@ func (l *DbusLock) LockOrWait(ctx context.Context) error {
 	default:
 		return fmt.Errorf("unexpected dbus response when locking: %v", reply)
 	}
+	lctx, cancelFunc := context.WithTimeoutCause(ctx, time.Duration(l.timeout)*time.Second, ErrLockTimeout)
+	defer cancelFunc()
 	for {
 		select {
-		case <-ctx.Done():
+		case <-lctx.Done():
 			_, err := l.conn.ReleaseName(MateriaBusName) // otherwise dbus will still give us the name
 			if err != nil {
 				log.Warnf("failed to release queued name on cancel: %v", err)

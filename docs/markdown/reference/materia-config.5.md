@@ -116,11 +116,15 @@ Soft-Deprecated: Podman 6 no longer uses `.app` files so this feature will not b
 
 #### `MATERIA_LOCK`/**lock**
 
-(EXPERIMENTAL)
-
 Enable locking to prevent multiple Materia or Materia related processes from interfering with each other.
 
-Valid options are `dbus` or `file`. Dbus based locking may require a dbus policy to be installed.
+Valid options are `file` or `dbus`. Dbus based locking may require a dbus policy to be installed.
+
+Defaults to `file` (located at `MATERIA_DIR/lockfile`)
+
+#### `MATERIA_LOCK_TIMEOUT`/**lock_timeout**
+
+How long in seconds to wait when attempting to acquire the materia lock. Defaults to `0` (indefinitely).
 
 #### `MATERIA_ROLLBACK__KIND`/**rollback.kind**
 

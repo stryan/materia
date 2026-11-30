@@ -34,6 +34,7 @@ type MateriaConfig struct {
 	NoSync           bool                        `toml:"nosync"`
 	SourceSubpath    string                      `toml:"source_subpath"`
 	Lock             string                      `toml:"lock"`
+	LockTimeout      int                         `toml:"lock_timeout"`
 	AppMode          bool                        `toml:"appmode"`
 	Rootless         bool                        `toml:"rootless"`
 	Attributes       string                      `toml:"attributes"`
@@ -74,6 +75,7 @@ func NewConfig(k *koanf.Koanf) (*MateriaConfig, error) {
 	c.NoSync = k.Bool("nosync")
 	c.SourceSubpath = k.String("source_subpath")
 	c.Lock = k.String("lock")
+	c.LockTimeout = k.Int("lock_timeout")
 	c.AppMode = k.Bool("appmode")
 
 	c.Attributes = k.String("attributes")
