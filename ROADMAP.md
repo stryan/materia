@@ -8,19 +8,20 @@
     - [x] Prometheus compatible logging option
 
 # The Road to 1.0 (TBD)
-- [ ] OpenBao as attrributes engine, or some equivalent
+- [ ] OpenBao as attributes engine, or some equivalent
 - [ ] Improve Service manifest definitions
 - [ ] Remote components refinement
 - [ ] Add rootless integration tests
 - [ ] Public varlink API
-- [ ] Component Namspacing
+- [ ] Component Name-spacing
 - [ ] `service` and other types of rollback settings
     - [ ] stabilization window
     - [ ] server mode retry limit?
 
 
 # Other Potential future goals
-
+- [ ] Use `TimeoutStartSec` and other unit-level information for service timeouts
+- [ ] Signature verification on sources (git, oci)
 - [ ] Component-level output directories/temporary directories
 - [ ] Some type of in-repo per-host systemd override management
 - [ ] Smarter rollback

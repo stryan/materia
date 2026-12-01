@@ -103,7 +103,7 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 			ec.ServiceDir = cmp.Or(ec.ServiceDir, m[c.ServiceDir].Source)
 			ec.OutputDir = cmp.Or(ec.OutputDir, m[c.OutputDir].Source)
 		} else {
-			log.Warn("Rootless mode enabled but no materia contianer found, using provided config or defaults")
+			log.Warn("Rootless mode enabled but no materia container found, using provided config or defaults")
 		}
 	}
 	// use the already set paths via rootless, or whatevers configured

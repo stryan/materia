@@ -96,16 +96,19 @@ func (s *SourceManager) Report(ctx context.Context) map[string]source.SyncReport
 func (s *SourceManager) Rollback(ctx context.Context) error {
 	for _, src := range s.sources {
 		if !src.Inspect().SupportsRollback {
-			return fmt.Errorf("unable to rollback: unsupported source type: %v", src.Source)
+			return fmt.Errorf("unsupported source type: %v", src.Source)
 		}
 	}
 	for i, src := range s.sources {
 		if src.Report == nil {
-			return fmt.Errorf("unable to rollback: no plan for %v", src.Source)
+			return fmt.Errorf("no report for %v", src.Source)
 		}
 		r := src.Report
 		if r.OldRevision == "" && src.Primary {
-			return fmt.Errorf("unable to rollback primary repository to nothing")
+			return fmt.Errorf("primary source has no previous revision")
+		}
+		if r.OldRevision == r.NewRevision && src.Primary {
+			return fmt.Errorf("primary source previous revision is same as current")
 		}
 		o := source.SyncOpts{
 			Revision: r.OldRevision,
@@ -113,7 +116,7 @@ func (s *SourceManager) Rollback(ctx context.Context) error {
 		if src.Opts != nil {
 			o.Subpath = src.Opts.Subpath
 		}
-		log.Info("rolling back", "source", src.Source, "revision", r.OldRevision)
+		log.Info("rolling back", "source", src.Source, "rollback_revision", r.OldRevision)
 		if r.OldRevision == "" {
 			err := src.Clean()
 			if err != nil {

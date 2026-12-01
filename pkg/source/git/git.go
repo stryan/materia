@@ -155,7 +155,7 @@ func (g *GitSource) Sync(ctx context.Context, opts source.SyncOpts) (*source.Syn
 			var err error
 			target, err = g.GetDefaultBranchFromRepository(r)
 			if err != nil {
-				log.Warn("error fetching default branch, using master: %w", err)
+				log.Warnf("error fetching default branch, using master: %v", err)
 				target = "master"
 			}
 		}
@@ -299,7 +299,7 @@ func (g *GitSource) createOrOpenRepo(ctx context.Context, opts *git.CloneOptions
 	if !errors.Is(err, errRepoNeedsReset) {
 		return nil, "", err
 	}
-	log.Warn("local repo is corrupt, resetting: %v", err)
+	log.Warnf("local repo is corrupt, resetting: %v", err)
 
 	r, err = g.resetRepo(ctx, opts)
 	if err != nil {

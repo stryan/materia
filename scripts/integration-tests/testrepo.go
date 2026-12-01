@@ -76,7 +76,7 @@ func (r *TestRepo) Write(ctx context.Context, basedir string) error {
 			defer func() {
 				err := file.Close()
 				if err != nil {
-					log.Warn("error closing attr file: %v", err)
+					log.Warnf("error closing attr file: %v", err)
 				}
 			}()
 			switch r.AttributesKind {
