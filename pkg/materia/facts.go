@@ -23,6 +23,7 @@ type outputLister interface {
 	List(context.Context, string, string) ([]string, error)
 	Get(context.Context, string) ([]byte, error)
 	Exists(context.Context, string) (bool, error)
+	Remove(context.Context, string) error
 }
 
 type MateriaCollector struct {
@@ -123,6 +124,9 @@ func (c *MateriaCollector) Collect(ctx context.Context, accum *facts.Facts) (any
 							return nil, err
 						}
 						log.Warnf("%v is in the old 0.7.X format saved plan format; deleting.", lastRunFile)
+						if err := c.OutputDir.Remove(ctx, lastRunFile); err != nil {
+							log.Warnf("unable to delete previous format file: %v", lastRunFile)
+						}
 					}
 					return nil, err
 				} else {
