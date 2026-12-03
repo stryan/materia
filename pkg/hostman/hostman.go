@@ -36,6 +36,9 @@ func NewHostManager(ctx context.Context, c *HostmanConfig) (*HostManager, error)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create host component repo: %w", err)
 	}
+	if err := hostRepo.Validate(); err != nil {
+		return nil, fmt.Errorf("invalid host repository: %w", err)
+	}
 	sm, err := services.NewServices(ctx, c.ServicesCfg)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create systemd manager: %w", err)

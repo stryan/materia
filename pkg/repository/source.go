@@ -21,14 +21,18 @@ var (
 
 type SourceComponentRepository struct {
 	srcCompDir string // /var/lib/materia/source
+	subpath    string
 	registry   *RemoteComponentRegistry
 }
 
-func NewSourceComponentRepository(sourceDir string, registry *RemoteComponentRegistry) (*SourceComponentRepository, error) {
-	if _, err := os.Stat(sourceDir); err != nil {
-		// we expect the source base dir to be pre-created for us
-		return nil, err
+func NewSourceComponentRepository(sourceDir, subDir string, registry *RemoteComponentRegistry) (*SourceComponentRepository, error) {
+	if sourceDir == "" {
+		return nil, errors.New("need source cache dir")
 	}
+	if subDir != "" && !filepath.IsLocal(subDir) {
+		return nil, fmt.Errorf("invalid source subpath %v", subDir)
+	}
+
 	if registry == nil {
 		var err error
 		registry, err = NewRemoteComponentRegistry("")
@@ -36,11 +40,40 @@ func NewSourceComponentRepository(sourceDir string, registry *RemoteComponentReg
 			return nil, err
 		}
 	}
-
 	return &SourceComponentRepository{
 		srcCompDir: sourceDir,
+		subpath:    subDir,
 		registry:   registry,
 	}, nil
+}
+
+// Validate makes sure the repository is actually usable. Run after sync
+func (s *SourceComponentRepository) Validate() error {
+	if s.srcCompDir == "" && s.registry.Size() == 0 {
+		return errors.New("no search paths for source components")
+	}
+	if s.srcCompDir != "" {
+		if sd, err := lstatSource(s.srcCompDir); err != nil {
+			// we expect the source base dir to be created for us
+			return fmt.Errorf("no source cache dir found at %v: %w", s.srcCompDir, err)
+		} else if !sd.IsDir() {
+			return fmt.Errorf("source cache path exists but is not dir: %v", s.srcCompDir)
+		}
+		if sdp, err := lstatSource(filepath.Join(s.srcCompDir, s.subpath)); err != nil {
+			return fmt.Errorf("no source cache subpath found %v: %w", filepath.Join(s.srcCompDir, s.subpath), err)
+		} else if !sdp.IsDir() {
+			return fmt.Errorf("source cache subpath exists but is not dir: %v", s.subpath)
+		}
+	}
+	return nil
+}
+
+func (s *SourceComponentRepository) compPath(name string) string {
+	return filepath.Join(s.root(), "components", name)
+}
+
+func (s *SourceComponentRepository) root() string {
+	return filepath.Join(s.srcCompDir, s.subpath)
 }
 
 func (s *SourceComponentRepository) getPrefix(name string) (string, error) {
@@ -50,7 +83,7 @@ func (s *SourceComponentRepository) getPrefix(name string) (string, error) {
 	}
 
 	// check source root first
-	sourceLocation := filepath.Join(s.srcCompDir, "components", name)
+	sourceLocation := s.compPath(name)
 	info, err := lstatSource(sourceLocation)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return "", err
@@ -70,13 +103,6 @@ func (s *SourceComponentRepository) getPrefix(name string) (string, error) {
 	}
 
 	return "", fmt.Errorf("component %q: %w", name, fs.ErrNotExist)
-}
-
-func (s SourceComponentRepository) Validate() error {
-	if s.srcCompDir == "" && s.registry.Size() == 0 {
-		return errors.New("no search paths for source components")
-	}
-	return nil
 }
 
 func (s *SourceComponentRepository) ReadResource(res components.Resource) (string, error) {
@@ -103,7 +129,7 @@ func (s *SourceComponentRepository) ReadResource(res components.Resource) (strin
 func (s *SourceComponentRepository) ListComponentNames() ([]string, error) {
 	var compPaths []string
 
-	entries, err := os.ReadDir(filepath.Join(s.srcCompDir, "components"))
+	entries, err := os.ReadDir(s.compPath(""))
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}

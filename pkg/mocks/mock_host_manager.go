@@ -2443,6 +2443,50 @@ func (_c *MockHostManager_SecretName_Call) RunAndReturn(run func(s string) strin
 	return _c
 }
 
+// Validate provides a mock function for the type MockHostManager
+func (_mock *MockHostManager) Validate() error {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for Validate")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func() error); ok {
+		r0 = returnFunc()
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockHostManager_Validate_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Validate'
+type MockHostManager_Validate_Call struct {
+	*mock.Call
+}
+
+// Validate is a helper method to define mock.On call
+func (_e *MockHostManager_Expecter) Validate() *MockHostManager_Validate_Call {
+	return &MockHostManager_Validate_Call{Call: _e.mock.On("Validate")}
+}
+
+func (_c *MockHostManager_Validate_Call) Run(run func()) *MockHostManager_Validate_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *MockHostManager_Validate_Call) Return(err error) *MockHostManager_Validate_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockHostManager_Validate_Call) RunAndReturn(run func() error) *MockHostManager_Validate_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // WaitUntilState provides a mock function for the type MockHostManager
 func (_mock *MockHostManager) WaitUntilState(context1 context.Context, s string, serviceState services.ServiceState, n int) error {
 	ret := _mock.Called(context1, s, serviceState, n)

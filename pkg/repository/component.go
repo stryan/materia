@@ -43,6 +43,28 @@ func NewHostComponentRepository(quadletPrefix, dataPrefix string) (*HostComponen
 	}, nil
 }
 
+func (r *HostComponentRepository) Validate() error {
+	if r.dataPrefix == "" {
+		return errors.New("need data path")
+	}
+	if r.quadletPrefix == "" {
+		return errors.New("need quadlet path")
+	}
+
+	if dp, err := os.Stat(r.dataPrefix); err != nil {
+		return fmt.Errorf("unable to read data prefix: %w", err)
+	} else if !dp.IsDir() {
+		return fmt.Errorf("data path %v is not a dir", r.dataPrefix)
+	}
+
+	if qp, err := os.Stat(r.quadletPrefix); err != nil {
+		return fmt.Errorf("unable to read quadlet prefix: %w", err)
+	} else if !qp.IsDir() {
+		return fmt.Errorf("quadlet path %v is not a dir", r.quadletPrefix)
+	}
+	return nil
+}
+
 func (r *HostComponentRepository) dRoot() (*os.Root, error) {
 	return os.OpenRoot(r.dataPrefix)
 }

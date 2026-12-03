@@ -21,6 +21,7 @@ Best effort list of major changes and bugfixes
 - feat: `lock_timeout` setting to determine in seconds how long to wait when attempted to grab shared materia lock
 - deprecated: removed `podman_command` setting and associated features
 - bugfix: improve dbus based locking
+- bugfix: fix reading from source subpath failing if subpath isn't already created
 
 ## 0.8.3
 - release: release source tarballs now include correct version information

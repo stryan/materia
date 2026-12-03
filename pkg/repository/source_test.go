@@ -75,7 +75,7 @@ func newSrcFixture(t *testing.T) *srcFixture {
 	require.NoError(t, os.MkdirAll(filepath.Join(dir, "components"), 0o755))
 	reg, err := NewRemoteComponentRegistry(remote)
 	require.NoError(t, err)
-	repo, err := NewSourceComponentRepository(dir, reg)
+	repo, err := NewSourceComponentRepository(dir, "", reg)
 	require.NoError(t, err)
 	return &srcFixture{repo, reg, dir, remote}
 }

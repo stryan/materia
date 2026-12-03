@@ -18,7 +18,7 @@ import (
 )
 
 type SourceManConfig struct {
-	SourceDir, RemoteDir string
+	SourceDir, SourceSubDir, RemoteDir string
 }
 
 type sourcePlan struct {
@@ -40,6 +40,7 @@ type SourceManager struct {
 	components.ComponentReader
 	maker          srcMaker
 	sourceDir      string
+	sourceSubDir   string
 	remoteRegistry *repository.RemoteComponentRegistry
 	sources        []sourcePlan
 }
@@ -49,16 +50,21 @@ func NewSourceManager(c *SourceManConfig) (*SourceManager, error) {
 	if err != nil {
 		return nil, err
 	}
-	repo, err := repository.NewSourceComponentRepository(c.SourceDir, registry)
+	repo, err := repository.NewSourceComponentRepository(c.SourceDir, c.SourceSubDir, registry)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create source component repo: %w", err)
 	}
 	return &SourceManager{
 		ComponentReader: repo,
 		sourceDir:       c.SourceDir,
+		sourceSubDir:    c.SourceSubDir,
 		remoteRegistry:  registry,
 		maker:           DefaultSourceMaker,
 	}, nil
+}
+
+func (s *SourceManager) sourceRoot(path string) string {
+	return filepath.Join(s.sourceDir, s.sourceSubDir, path)
 }
 
 func (s *SourceManager) Sync(ctx context.Context, opts *source.SyncOpts) error {
@@ -75,6 +81,9 @@ func (s *SourceManager) Sync(ctx context.Context, opts *source.SyncOpts) error {
 		}
 		src.Report = report
 		s.sources[i] = src
+	}
+	if err := s.Validate(); err != nil {
+		return fmt.Errorf("sync resulted in invalid source cache: %w", err)
 	}
 	return nil
 }
@@ -140,17 +149,15 @@ func (s *SourceManager) AddSource(newSource source.Source, opts *source.SyncOpts
 }
 
 func (s *SourceManager) LoadManifest(filename string) (*manifests.MateriaManifest, error) {
-	manifestLocation := filepath.Join(s.sourceDir, filename)
-	man, err := manifests.LoadMateriaManifest(manifestLocation)
+	man, err := manifests.LoadMateriaManifest(s.sourceRoot(filename))
 	if err != nil {
 		return nil, fmt.Errorf("error loading manifest: %w", err)
 	}
 	return man, nil
 }
 
-func (s *SourceManager) LoadRemotes(ctx context.Context) error {
-	manifestLocation := filepath.Join(s.sourceDir, manifests.MateriaManifestFile)
-	man, err := manifests.LoadMateriaManifest(manifestLocation)
+func (s *SourceManager) LoadRemotes(ctx context.Context, filename string) error {
+	man, err := manifests.LoadMateriaManifest(s.sourceRoot(filename))
 	if err != nil {
 		return err
 	}

@@ -15,6 +15,7 @@ import (
 	"primamateria.systems/materia/pkg/attributes/mem"
 	"primamateria.systems/materia/pkg/attributes/sops"
 	"primamateria.systems/materia/pkg/hostman"
+	"primamateria.systems/materia/pkg/manifests"
 	"primamateria.systems/materia/pkg/source"
 	"primamateria.systems/materia/pkg/sourceman"
 )
@@ -44,8 +45,9 @@ func NewFromConfig(ctx context.Context, c *MateriaConfig, src source.Source) (*M
 		ServicesCfg:   c.ServicesConfig,
 	}
 	smc := &sourceman.SourceManConfig{
-		SourceDir: filepath.Join(c.SourceDir, c.SourceSubpath),
-		RemoteDir: c.RemoteDir,
+		SourceDir:    c.SourceDir,
+		SourceSubDir: c.SourceSubpath,
+		RemoteDir:    c.RemoteDir,
 	}
 
 	hm, err := hostman.NewHostManager(ctx, hmc)
@@ -64,7 +66,7 @@ func NewFromConfig(ctx context.Context, c *MateriaConfig, src source.Source) (*M
 		if err := sm.Sync(ctx, nil); err != nil {
 			return nil, fmt.Errorf("error with initial repo sync: %w", err)
 		}
-		if err := sm.LoadRemotes(ctx); err != nil {
+		if err := sm.LoadRemotes(ctx, manifests.MateriaManifestFile); err != nil {
 			return nil, fmt.Errorf("error with repo remotes load: %w", err)
 		}
 	}

@@ -5,6 +5,7 @@ import (
 )
 
 type ComponentReader interface {
+	Validate() error
 	GetComponent(string) (*Component, error)
 	GetResource(*Component, string) (Resource, error)
 	GetManifest(*Component) (*manifests.ComponentManifest, error)
@@ -16,6 +17,7 @@ type ComponentReader interface {
 }
 
 type ComponentWriter interface {
+	Validate() error
 	InstallComponent(string) error
 	RemoveComponent(string) error
 	InstallResource(Resource, []byte) error

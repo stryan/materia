@@ -62,7 +62,6 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 	for _, v := range defaultSnippets {
 		snips[v.Name] = v
 	}
-
 	man, err := srcman.LoadManifest(manifests.MateriaManifestFile)
 	if err != nil {
 		return nil, fmt.Errorf("error loading manifest: %w", err)
