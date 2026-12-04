@@ -137,7 +137,8 @@ func SetupDirectories(c *MateriaConfig) error {
 	if err != nil && !errors.Is(err, fs.ErrExist) {
 		return fmt.Errorf("error creating output dir: %w", err)
 	}
-	err = os.MkdirAll(c.SourceDir, 0o755)
+	// include the subpath: the source manager expects it to exist before the first sync
+	err = os.MkdirAll(filepath.Join(c.SourceDir, c.SourceSubpath), 0o755)
 	if err != nil && !errors.Is(err, fs.ErrExist) {
 		return fmt.Errorf("error creating source repo: %w", err)
 	}
