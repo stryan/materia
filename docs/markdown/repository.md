@@ -23,7 +23,7 @@ Roles = ["base"]
 Components = ["podman_exporter"]
 ~~~
 
-This defines two entities: a `host `and a `role`. Roles are collections of components and are assigned to hosts. Any host with a given role will be treated as if it has all the role's assigned components assigned to it.
+This defines two entities: a `host`and a `role`. Roles are collections of components and are assigned to hosts. Any host with a given role will be treated as if it has all the role's assigned components assigned to it.
 
 In this case we have one host: `vindicta`. Vindicta has the "freshrss" component directly assigned to it. Since it has the "base" role it will also have all of those components assigned to it: in this case "podman_exporter".
 

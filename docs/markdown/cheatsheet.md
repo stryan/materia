@@ -4,7 +4,7 @@
 
 target: The node materia is running on
 
-repository: A local directory or Git repository containing Materia components,manifests, and resources.
+repository: A local directory or Git repository containing Materia components, manifests, and resources.
 
 manifest: A TOML file containing metadata. Found at the repository level and the component level.
 
@@ -35,7 +35,7 @@ Materia generated files: `/var/lib/materia/output`
 
 Local copies of Remote Components: `/var/lib/materia/remote`
 
-The following resources types are installed to the specified locations as well as the Data file location
+The following resource types are installed to the specified locations as well as the Data file location
 
 Script resources: `/usr/local/bin/`
 
@@ -44,7 +44,7 @@ Systemd unit files: `/etc/systemd/system/`
 
 ### Rootless
 
-Assuming username is `user`. Materia will use `XDG_DIR` locations by default, even if the environmental variables are not set. This can be overridden.
+Materia will use `XDG_*_HOME` locations by default, even if the environmental variables are not set. This can be overridden.
 
 Base prefix for materia data: `$XDG_DATA_HOME/materia`
 
@@ -58,7 +58,7 @@ Materia generated files: `$XDG_DATA_HOME/materia/output`
 
 Local copies of Remote Components: `$XDG_DATA_HOME/materia/remote`
 
-The following resources types are installed to the specified locations as well as the Data file location
+The following resource types are installed to the specified locations as well as the Data file location
 
 Script resources: `$HOME/.local/bin`
 
@@ -74,7 +74,7 @@ Systemd unit files: `$XDG_CONFIG_HOME/systemd/user`
 5. For any resource that exists in both the source cache and the target host, check for any differences, templating if necessary.
 6. Generate plan of installing/removing/updating resources and components.
 7. If any components are changed, schedule a `systemctl daemon-reload`
-8. Determine what services need to be stoped/started/restarted.
+8. Determine what services need to be stopped/started/restarted.
 9. Start execution.
 10. In alphabetical order, add/remove/update components.
 11. If any components with setup/cleanup scripts are installed/removed, run those scripts.

@@ -1,6 +1,6 @@
 # Facts
 
-Materia gathers some facts about the host as part of it's plan creation. These facts can be queried at runtime with the `materia facts` command, or used in a template with the `{{ m_facts "factname" }}` macro.
+Materia gathers some facts about the host as part of its plan creation. These facts can be queried at runtime with the `materia facts` command, or used in a template with the `{{ m_facts "factname" }}` macro.
 
 ## Fact format
 
@@ -29,4 +29,4 @@ The following facts are available:
 
 * `last_run`: The last run time. Relies on `materia`'s output directory existing (by default `MATERIA_DIR/output`)
 
-* `last_run_succesful`: Whether the last run was successful e.g. all expected steps were completed
+* `last_run_successful`: Whether the last run was successful e.g. all expected steps were completed

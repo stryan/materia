@@ -52,7 +52,7 @@ ReloadedBy = [ "conf/config.toml" ]
 
 This manifest sets the default "containerTag" attribute to be "latest" and defines the "hello.service" service.
 
-When the component is installed and when `materia update` is run, the "hello.service" systemd unit will be started or restarted.
+When the component is installed and when `materia update` is run, the "hello.service" unit will be started (if not already running).
 
 When the "hello.container" resource is updated, the "hello.service" unit will be restarted.
 
@@ -62,7 +62,7 @@ See the [Manifests reference](./reference/materia-manifest.5.md) for more detail
 
 ## Component Instances
 
-Component assignments can be instanced in the same way as systemd templates: `component@instance`. This allows Materia to install multile instances of the same source component.
+Component assignments can be instanced in the same way as systemd templates: `component@instance`. This allows Materia to install multiple instances of the same source component.
 
 This is useful for components that use systemd templating to provide multiple installations e.g. video game servers. Materia will perform the following resource path substitutions:
 
@@ -72,7 +72,7 @@ Example component `server@site1`
      server@.container -> server@site1.container
 ~~~
 
-Similarly, Materia will substitue `@` signs in `[[Services]]` definitions as well with the instance name:
+Similarly, Materia will substitute `@` signs in `[[Services]]` definitions as well with the instance name:
 ~~~toml
 [[Services]]
 Service = "server@.container"

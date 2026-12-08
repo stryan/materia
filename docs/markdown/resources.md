@@ -14,7 +14,7 @@ These resources are installed into the Quadlet directory. Removing them does not
 
 Container and Pod units will be restarted automatically when their associated files are updated. This behaviour can be controlled with the `NoRestart` component setting.
 
-The following file types are quadlets: `.container`,`.volume`,`.pod`,`.network`,`.build`,`.image` and `.kube`.
+The following file types are quadlets: `.container`,`.volume`,`.pod`,`.network`,`.build`,`.image`,`.kube`, and `.quadlets`.
 
 Quadlet resources are installed with `0o644` permissions by default.
 
@@ -24,21 +24,25 @@ These are installed into the Materia data directory and consist of everything th
 
 All Data resources are installed to the data directory, but some are installed to other locations as indicated.
 
-By default most Data Resources are considered generic `File` type. The following special exceptions are denoted by their file type:
-
 Data resources are installed with `0o644` permissions by default. If a data resource is a script or has the executable bit set in its source, it will be installed as `0o755`.
 
-#### Scripts
+
+
+#### Special Data Resource types
+
+By default most Data Resources are considered generic `File` type. The following special exceptions are denoted by their file type:
+
+##### Scripts
 Scripts are resources that end in `.sh` OR are manually specified as a script in the Component Manifest.
 
 Scripts can be designated as setup scripts or cleanup scripts with the `Settings.SetupScript` and `Settings.CleanupScript` component manifest options, respectively.
 
-They are installed to the Scripts directory as well the Data directory. By default this is `/usr/local/bin` for root and `$HOME/.local/bin` for rootless.
+They are installed to the Scripts directory as well as the Data directory. By default this is `/usr/local/bin` for root and `$HOME/.local/bin` for rootless.
 
-#### Services
-Services are resources that are Systemd unit files. The following types are recognized: `.timer`,`.service`,`.socket`,`.mount`,`.device`,`.automount`,`.device`,`.slice`,`.scope`,`.swap`,`.path`, and `.target`.
+##### Services
+Services are resources that are Systemd unit files. The following types are recognized: `.timer`,`.service`,`.socket`,`.mount`,`.device`,`.automount`,`.slice`,`.scope`,`.swap`,`.path`, and `.target`.
 
-They are installed the Systemd directory as well as the Data directory. By default this is `/etc/systemd/system` for root and `$HOME/.config/systemd/user/` for rootless.
+They are installed to the Systemd directory as well as the Data directory. By default this is `/etc/systemd/system` for root and `$HOME/.config/systemd/user/` for rootless.
 
 
 ## Templating Resources

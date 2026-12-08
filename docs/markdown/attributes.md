@@ -90,7 +90,7 @@ Due to its flexibility and existing tools, SOPS is the current recommended attri
 
 Note: since SOPS is configured externally, you may not need to supply any custom configuration to Materia. To make sure Materia attempts to use SOPS vaults you can force usage with the `MATERIA_ATTRIBUTES` setting, or by providing a blank configuration with `[sops]` in the config file or with `export MATERIA_SOPS=""`
 
-Materia expects SOPS-encrypted files to be either YAML or INI files.
+Materia expects SOPS-encrypted files to be in YAML or TOML files.
 
 An example SOPS vault with all four levels of **attribute scoping** looks like this:
 
@@ -102,14 +102,14 @@ components:
         domain: example.com
 roles:
     base:
-        bsezelKey: ssh-blahimadifferentkey
+        beszelKey: ssh-blahimadifferentkey
 hosts:
     localhost:
         keyForLocalhost: value
 ~~~
 
 
-### Age (recommended)
+### Age
 
 [Age](https://github.com/FiloSottile/age) is a modern public-key encryption system for files. It is a recommended encrypted secrets option because it is simple and easy to use.
 
@@ -137,6 +137,6 @@ The file engine uses the same TOML format as the Age engine.
 
 ## Configuration locations
 
-Attributes engine configuration value precedences follows the same general rule of "Least specific to Most specific": Config file is overwritten by -> Environmental Variable which are overwritten by -> CLI flags.
+Attributes engine configuration value precedences follows the same general rule of "Least specific to Most specific": Config file is overwritten by -> Environmental Variable which is overwritten by -> CLI flags.
 
-Each attributes engine has it's own configuration settings that can be viewed on their individual reference pages.
+Each attributes engine has its own configuration settings that can be viewed on their individual reference pages.

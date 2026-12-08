@@ -41,7 +41,7 @@ type MateriaFacts struct {
 	InstalledComponents []string `json:"installed_components" toml:"installed_components"`
 	LastRun             string   `json:"last_run" toml:"last_run"`
 	LastRevision        string   `json:"last_revision" toml:"last_revision"`
-	LastRunSuccessful   bool     `json:"last_run_succesful" toml:"last_run_successful"`
+	LastRunSuccessful   bool     `json:"last_run_successful" toml:"last_run_successful"`
 }
 
 func (c *MateriaCollector) Namespace() string {
