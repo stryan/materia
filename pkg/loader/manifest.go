@@ -21,7 +21,7 @@ func (s *ManifestLoadStage) Process(ctx context.Context, comp *components.Compon
 	}
 	if len(s.overrides) > 0 {
 		for _, override := range s.overrides {
-			manifest, err = manifests.MergeComponentManifests(manifest, override)
+			manifest, err = manifests.OverrideComponentManifests(manifest, override)
 			if err != nil {
 				return fmt.Errorf("can't load source component %v's overrides: %w", comp.Name, err)
 			}

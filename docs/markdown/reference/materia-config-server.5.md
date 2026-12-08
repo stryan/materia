@@ -2,8 +2,8 @@
 title: MATERIA-CONFIG-SERVER
 section: 5
 header: User Manual
-footer: materia 0.8.0
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -28,7 +28,7 @@ How long (in seconds) for `materia server` to wait before running a `materia upd
 
 How long (in seconds) for `materia server` to wait before running a `materia plan`.
 
-### `MATERIA_SERVER__HEALTH`/`server.health`
+#### `MATERIA_SERVER__HEALTH`/**server.health**
 
 Whether to enable the `/health` endpoint. Defaults to `true` if either `server.update_webhook` or `server.facts_endpoint` is true.
 
@@ -46,17 +46,17 @@ True/false. Whether to enable the HTTP `/webhook` listener. Accepts POST'ed JSON
 {
     "revision": "optional: revision to sync to",
     "update": true|false,
-    "secret": "pre-shared secret: server.secret"
+    "secret": "pre-shared secret: server.update_secret"
 }
 ~~~
 
-Note: `secret` is deprecated and will be replaced with `server.token`
+Note: `update_secret` is deprecated and will be replaced with `server.token`
 
 #### `MATERIA_SERVER__FACTS_ENDPOINT`/**server.facts_endpoint**
 
-True/false. Whether to enable the HTTP `/facts` listener. Accepts GETs with `Bearer token` authentication and returns all facts current known as JSON.
+True/false. Whether to enable the HTTP `/facts` listener. Accepts GETs with `Bearer token` authentication and returns all facts currently known as JSON.
 
-### `MATERIA_SERVER__TOKEN`/**server.token**
+#### `MATERIA_SERVER__TOKEN`/**server.token**
 
 Pre-shared secret to use as a `Bearer token` header.
 
@@ -80,7 +80,7 @@ What URL the update webhook listens on. Defaults to `:6284/webhook`
 
 What Unix socket to listen on for the Varlink API.
 
-Defaults to `unix:/run/materia/materia.sock` for root and `unix:/run/UID/materia/materia.sock` for rootless.
+Defaults to `unix:/run/materia/materia.sock` for root and `unix:/run/user/UID/materia/materia.sock` for rootless.
 
 #### `MATERIA_SERVER__QUIT_ON_ERROR`/**server.quit_on_error**
 

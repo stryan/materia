@@ -22,6 +22,8 @@ Best effort list of major changes and bugfixes
 - deprecated: removed `podman_command` setting and associated features
 - bugfix: improve dbus based locking
 - bugfix: fix reading from source subpath failing if subpath isn't already created
+- docs: big cleanup
+- bugfix/rework: component overrides and extensions work as described
 
 ## 0.8.3
 - release: release source tarballs now include correct version information

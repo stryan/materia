@@ -92,7 +92,10 @@ type ComponentManifest struct {
 	Secrets  []string          `toml:"Secrets"`
 }
 
-func convertServicesToManifests(manifest ComponentManifest) (ComponentManifest, error) {
+func convertServicesToManifests(manifest ComponentManifest) ComponentManifest {
+	if manifest.Services == nil {
+		return manifest
+	}
 	result := make([]ServiceManifest, 0, len(manifest.Services))
 	for _, srvOpt := range manifest.Services {
 		if srvOpt.Deprecated() {
@@ -101,7 +104,7 @@ func convertServicesToManifests(manifest ComponentManifest) (ComponentManifest, 
 		result = append(result, srvOpt.Migrate())
 	}
 	manifest.Services = result
-	return manifest, nil
+	return manifest
 }
 
 func LoadComponentManifestFromContent(buffer []byte) (*ComponentManifest, error) {
@@ -110,10 +113,7 @@ func LoadComponentManifestFromContent(buffer []byte) (*ComponentManifest, error)
 	if err != nil {
 		return nil, err
 	}
-	c, err = convertServicesToManifests(c)
-	if err != nil {
-		return nil, err
-	}
+	c = convertServicesToManifests(c)
 	return &c, nil
 }
 
@@ -123,19 +123,16 @@ func LoadComponentManifestFromFile(path string) (*ComponentManifest, error) {
 	if err != nil {
 		return nil, err
 	}
-	c, err = convertServicesToManifests(c)
-	if err != nil {
-		return nil, err
-	}
+	c = convertServicesToManifests(c)
 	return &c, nil
 }
 
-func MergeComponentManifests(original, override *ComponentManifest) (*ComponentManifest, error) {
+func OverrideComponentManifests(original, override *ComponentManifest) (*ComponentManifest, error) {
 	if original == nil {
-		return nil, errors.New("need non nil original manifest for merge")
+		return nil, errors.New("need non nil original manifest for override")
 	}
 	if override == nil {
-		return nil, errors.New("need non nil override manifest for merge")
+		return nil, errors.New("need non nil override manifest for override")
 	}
 
 	result := ComponentManifest{}
@@ -145,57 +142,79 @@ func MergeComponentManifests(original, override *ComponentManifest) (*ComponentM
 	result.Secrets = original.Secrets
 	result.Settings = original.Settings
 
-	if len(override.Defaults) > 0 {
+	if override.Defaults != nil {
 		result.Defaults = maps.Clone(override.Defaults)
 	} else {
 		result.Defaults = maps.Clone(original.Defaults)
 	}
 	result.Settings.Merge(override.Settings)
-	if len(override.Snippets) > 0 {
+	if override.Snippets != nil {
 		result.Snippets = slices.Clone(override.Snippets)
 	}
-	if len(override.Services) > 0 {
+	if override.Services != nil {
 		result.Services = slices.Clone(override.Services)
 	}
-	if len(override.Scripts) > 0 {
+	if override.Scripts != nil {
 		result.Scripts = slices.Clone(override.Scripts)
 	}
-	if len(override.Secrets) > 0 {
+	if override.Secrets != nil {
 		result.Secrets = slices.Clone(override.Secrets)
 	}
 	return &result, nil
 }
 
+func cleanupSlice(s []string) []string {
+	s = slices.Clone(s)
+	slices.Sort(s)
+	return slices.Compact(s)
+}
+
 func ExtendComponentManifests(original, extension *ComponentManifest) (*ComponentManifest, error) {
 	if original == nil {
-		return nil, errors.New("need non nil original manifest for merge")
+		return nil, errors.New("need non nil original manifest for extend")
 	}
 	if extension == nil {
-		return nil, errors.New("need non nil extension manifest for merge")
+		return nil, errors.New("need non nil extension manifest for extend")
 	}
 
 	result := ComponentManifest{}
 	result.Defaults = maps.Clone(original.Defaults)
 	if len(extension.Defaults) > 0 {
+		if result.Defaults == nil {
+			result.Defaults = make(map[string]any)
+		}
 		maps.Copy(result.Defaults, extension.Defaults)
 	}
 	result.Settings = original.Settings
 	result.Settings.Merge(extension.Settings)
-	result.Services = original.Services
+	result.Services = slices.Clone(original.Services)
 	for _, s := range extension.Services {
 		i := slices.IndexFunc(result.Services, func(sm ServiceManifest) bool {
 			return sm.Service == s.Service
 		})
 		if i == -1 {
+			i = len(result.Services)
 			result.Services = append(result.Services, s)
 		} else {
-			result.Services[i].ReloadedBy = append(result.Services[i].ReloadedBy, s.ReloadedBy...)
-			result.Services[i].RestartedBy = append(result.Services[i].RestartedBy, s.RestartedBy...)
+			result.Services[i].ReloadedBy = append(slices.Clone(result.Services[i].ReloadedBy), s.ReloadedBy...)
+			result.Services[i].RestartedBy = append(slices.Clone(result.Services[i].RestartedBy), s.RestartedBy...)
+		}
+		result.Services[i].ReloadedBy = cleanupSlice(result.Services[i].ReloadedBy)
+		result.Services[i].RestartedBy = cleanupSlice(result.Services[i].RestartedBy)
+	}
+	result.Snippets = slices.Clone(original.Snippets)
+	for _, s := range extension.Snippets {
+		i := slices.IndexFunc(result.Snippets, func(sm SnippetConfig) bool {
+			return sm.Name == s.Name
+		})
+		if i == -1 {
+			result.Snippets = append(result.Snippets, s)
+		} else {
+			result.Snippets[i] = s
 		}
 	}
-	result.Snippets = append(original.Snippets, extension.Snippets...)
-	result.Scripts = append(original.Scripts, extension.Scripts...)
-	result.Secrets = append(original.Secrets, extension.Secrets...)
+	result.Scripts = cleanupSlice(append(slices.Clone(original.Scripts), extension.Scripts...))
+	result.Secrets = cleanupSlice(append(slices.Clone(original.Secrets), extension.Secrets...))
 
 	return &result, nil
 }

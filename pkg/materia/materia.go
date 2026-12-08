@@ -395,14 +395,14 @@ func (m *Materia) Plan(ctx context.Context, snap *facts.Facts) (*plan.Plan, erro
 		overrides := make([]*manifests.ComponentManifest, 0)
 		extensions := make([]*manifests.ComponentManifest, 0)
 		override, err := m.Manifest.GetComponentOverride(mfacts.Hostname, n)
-		if err != nil && !errors.Is(err, manifests.ErrComponentNotAssignedToHost) {
+		if err != nil && !errors.Is(err, manifests.ErrComponentNotModifiedInManifest) {
 			return nil, fmt.Errorf("unable to get component overrides: %w", err)
 		}
 		if override != nil {
 			overrides = append(overrides, override)
 		}
 		extension, err := m.Manifest.GetComponentExtension(mfacts.Hostname, n)
-		if err != nil && !errors.Is(err, manifests.ErrComponentNotAssignedToHost) {
+		if err != nil && !errors.Is(err, manifests.ErrComponentNotModifiedInManifest) {
 			return nil, fmt.Errorf("unable to get component extensions: %w", err)
 		}
 		if extension != nil {

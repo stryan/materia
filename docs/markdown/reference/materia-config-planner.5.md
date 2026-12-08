@@ -2,8 +2,8 @@
 title: MATERIA-CONFIG-PLANNER
 section: 5
 header: User Manual
-footer: materia 0.8.1
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -40,7 +40,7 @@ The following quadlet types are supported by this:
 
 When removing a `.volume` Quadlet resource, remove the volume from Podman as well. Defaults to false.
 
-This is separate from the above **cleanup_podman** option since volumes container user data. It is recommended to leave this to false or use this in conjunction with the **backupvolumes** option.
+This is separate from the above **cleanup_quadlets** option since volumes contain user data. It is recommended to leave this to false or use this in conjunction with the **backup_volumes** option.
 
 #### `MATERIA_PLANNER__BACKUP_VOLUMES`/**planner.backup_volumes**
 

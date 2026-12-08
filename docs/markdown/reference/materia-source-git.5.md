@@ -16,7 +16,7 @@ materia-source-git - Configuration for Materia Git Repository Source
 
 ## Description
 
-Configures a remote Git repositroy as the source for the Materia repository
+Configures a remote Git repository as the source for the Materia repository
 
 
 ### Options

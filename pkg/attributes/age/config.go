@@ -33,7 +33,7 @@ func NewConfig(k *koanf.Koanf) (*Config, error) {
 	}
 	c.BaseDir = k.String("age.base_dir")
 	if c.BaseDir == "" {
-		c.BaseDir = "secrets"
+		c.BaseDir = "attributes"
 	}
 	c.GeneralVaults = k.Strings("age.vaults")
 	c.LoadAllVaults = k.Bool("age.load_all_vaults")

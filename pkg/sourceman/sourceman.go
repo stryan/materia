@@ -219,9 +219,9 @@ func DefaultSourceMaker(r manifests.RemoteComponentConfig, localpath string) (so
 			return nil, fmt.Errorf("invalid git source: %w", err)
 		}
 	}
-	if r.FileSource != nil {
-		r.FileSource.Destination = localpath
-		remoteSource, err = local.NewLocalFileSource(r.FileSource)
+	if r.LocalSource != nil {
+		r.LocalSource.Destination = localpath
+		remoteSource, err = local.NewLocalFileSource(r.LocalSource)
 		if err != nil {
 			return nil, fmt.Errorf("invalid file source: %w", err)
 		}

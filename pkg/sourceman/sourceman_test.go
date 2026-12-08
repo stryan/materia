@@ -102,9 +102,9 @@ func Test_Sourceman_LoadRemotes_OneEach(t *testing.T) {
 	man := manifests.MateriaManifest{
 		Remotes: map[string]manifests.RemoteComponentConfig{
 			"test": {
-				FileSource: &local.Config{},
-				Subpath:    "",
-				Revision:   "",
+				LocalSource: &local.Config{},
+				Subpath:     "",
+				Revision:    "",
 			},
 		},
 	}

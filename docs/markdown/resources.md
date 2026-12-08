@@ -10,7 +10,7 @@ Resource kind is determined by file type (with the exception of scripts, which c
 
 ### Quadlet Resources
 
-These resources are installed into the Quadlet directory. Removing them does not remove the created Quadlet (container,volume,etc) on the host unless `cleanup` is enabled.
+These resources are installed into the Quadlet directory. Removing them does not remove the created Quadlet (container,volume,etc) on the host unless at least `cleanup_quadlets` enabled.
 
 Container and Pod units will be restarted automatically when their associated files are updated. This behaviour can be controlled with the `NoRestart` component setting.
 
@@ -25,8 +25,6 @@ These are installed into the Materia data directory and consist of everything th
 All Data resources are installed to the data directory, but some are installed to other locations as indicated.
 
 Data resources are installed with `0o644` permissions by default. If a data resource is a script or has the executable bit set in its source, it will be installed as `0o755`.
-
-
 
 #### Special Data Resource types
 

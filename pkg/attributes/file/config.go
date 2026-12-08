@@ -24,7 +24,7 @@ func NewConfig(k *koanf.Koanf) (*Config, error) {
 	var c Config
 	c.BaseDir = k.String("file.base_dir")
 	if c.BaseDir == "" {
-		c.BaseDir = "secrets"
+		c.BaseDir = "attributes"
 	}
 	c.GeneralVaults = k.Strings("file.vaults")
 	c.LoadAllVaults = k.Bool("file.load_all_vaults")

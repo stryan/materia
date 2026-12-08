@@ -26,13 +26,14 @@ These two stages are usually separated by a "host reload" where **materia** exec
 
 Note that some service actions can take place during the Resource phase if required. For example, migrating data between volume resources on a volume quadlet update requires several systemd services to be started and stopped during the resources phase.
 
-Prometheus-compatible metrics are saved to `METRIC_OUTPUT/metrics.prom` on each plan or execution.
+Prometheus-compatible metrics are saved to `MATERIA_OUTPUT_DIR/metrics.prom` on each plan or execution.
 
 ## Configuration
 
 Materia can be configured via either environmental variables or a TOML config file. The most common environmental variables are documented below:
 
-- `MATERIA_SOURCE__URL`: URL with location of the materia-repository. Example: `export MATERIA_SOURCE__URL="https://github.com/materia/materia_repo`
+- `MATERIA_SOURCE__URL`: URL with location of the materia-repository. Example: `export MATERIA_SOURCE__URL="https://github.com/materia/materia_repo"`
+- `MATERIA_SOURCE__KIND`: Source kind: `git`, `oci`, or `local`.
 
 See materia-config(5) and materia-repository(5) for more details.
 
@@ -56,9 +57,9 @@ Display facts known to materia, such as hostname, network interfaces, component 
 **--fact, -f [factname]** :  Lookup a specific fact by name
 
 #### plan [flags]
-   Generate and display an deployment plan.
+   Generate and display a deployment plan.
 
-   Saves plan to `MATERIA_OUTPUT`/`lastplan.toml` as well as outputs to stdout (if quiet is not set).
+   Saves plan to `MATERIA_OUTPUT_DIR`/`lastplan.toml` as well as outputs to stdout (if quiet is not set).
 
 ##### **Flags**
 
@@ -72,7 +73,7 @@ Display facts known to materia, such as hostname, network interfaces, component 
 #### update [flags]
    Plan and execute a complete update operation.
 
-   Saves executed plan to `MATERIA_OUTPUT`/`lastrun.toml` as well as outputting to stdout (if quiet is not set)
+   Saves executed plan to `MATERIA_OUTPUT_DIR`/`lastrun.toml` as well as outputting to stdout (if quiet is not set)
 
 ##### **Flags**
 
@@ -113,7 +114,7 @@ Remove a specific component. Note this does not remove it from the repository ma
 #### server
 Run materia in the foreground as a service process.
 
-See the `server` section in materia-config(5) for configuration options
+See the `server` section at materia-config-server(5) for configuration options
 
 
 #### agent
@@ -121,7 +122,7 @@ Run commands against materia server over a unix socket
 
 ##### Arguments
 
-**--socket, -s <path>**: Manually specify a socket path. If not specified, defaults to `/run/materia/materia.sock` for root or `/run/uid/materia/materia.sock` for user.
+**--socket, -s <path>**: Manually specify a socket path. If not specified, defaults to `unix:/run/materia/materia.sock` for root or `unix:/run/user/uid/materia/materia.sock` for user.
 
 ##### Subcommands
 

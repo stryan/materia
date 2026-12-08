@@ -11,9 +11,10 @@ import (
 )
 
 var (
-	MateriaManifestFile           = "MANIFEST.toml"
-	ErrHostNotInManifest          = errors.New("host not in manifest")
-	ErrComponentNotAssignedToHost = errors.New("component not assigned to host")
+	MateriaManifestFile               = "MANIFEST.toml"
+	ErrHostNotInManifest              = errors.New("host not in manifest")
+	ErrComponentNotAssignedToHost     = errors.New("component not assigned to host")
+	ErrComponentNotModifiedInManifest = errors.New("no manifest-level modifications for component")
 )
 
 type SnippetConfig struct {
@@ -23,11 +24,11 @@ type SnippetConfig struct {
 }
 
 type RemoteComponentConfig struct {
-	GitSource  *git.Config   `toml:"git,omitempty"`
-	OciSource  *oci.Config   `toml:"oci,omitempty"`
-	FileSource *local.Config `toml:"file,omitempty"`
-	Subpath    string        `toml:"subpath"`
-	Revision   string        `toml:"Revision"`
+	GitSource   *git.Config   `toml:"git,omitempty"`
+	OciSource   *oci.Config   `toml:"oci,omitempty"`
+	LocalSource *local.Config `toml:"local,omitempty"`
+	Subpath     string        `toml:"subpath"`
+	Revision    string        `toml:"Revision"`
 }
 
 type MateriaManifest struct {
@@ -82,7 +83,7 @@ func (m *MateriaManifest) GetComponentOverride(hostname, componentName string) (
 	if o, ok := hostConfig.Overrides[componentName]; ok {
 		return &o, nil
 	}
-	return nil, ErrComponentNotAssignedToHost
+	return nil, ErrComponentNotModifiedInManifest
 }
 
 func (m *MateriaManifest) GetComponentExtension(hostname, componentName string) (*ComponentManifest, error) {
@@ -94,5 +95,5 @@ func (m *MateriaManifest) GetComponentExtension(hostname, componentName string) 
 	if o, ok := hostConfig.Extensions[componentName]; ok {
 		return &o, nil
 	}
-	return nil, ErrComponentNotAssignedToHost
+	return nil, ErrComponentNotModifiedInManifest
 }

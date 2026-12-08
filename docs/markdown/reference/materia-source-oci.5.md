@@ -16,7 +16,7 @@ materia-source-oci - Configuration for Materia OCI Repository Source
 
 ## Description
 
-Configures a remote OCI image as a the source for the Materia repository
+Configures a remote OCI image as the source for the Materia repository
 
 The OCI image is expected to have the materia repository as its root file system
 

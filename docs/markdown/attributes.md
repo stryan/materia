@@ -28,7 +28,7 @@ Similarly, vaults are scoped in three ways: *global*, *host*, and *role*.
 
 This is determined by the *filenames* of the vault files:
 
-*Global* vaults are named either `vault.(toml|yml)` or `attributes.(toml|yml)`, with the filetype depending on the engine used. Attributes here can be used on any host or with any component as configured by their **attribute scope**.
+*Global* vaults are named either `vault.(toml|yml|age)` or `attributes.(toml|yml|age)`, with the filetype depending on the engine used. Attributes here can be used on any host or with any component as configured by their **attribute scope**.
 
 *Host* vaults are named after the hostname they are scoped to i.e. `localhost.toml`. Attributes here can be used on the host specified with any component as configured by their **attribute scope**
 
@@ -90,7 +90,7 @@ Due to its flexibility and existing tools, SOPS is the current recommended attri
 
 Note: since SOPS is configured externally, you may not need to supply any custom configuration to Materia. To make sure Materia attempts to use SOPS vaults you can force usage with the `MATERIA_ATTRIBUTES` setting, or by providing a blank configuration with `[sops]` in the config file or with `export MATERIA_SOPS=""`
 
-Materia expects SOPS-encrypted files to be in YAML or TOML files.
+Materia expects SOPS-encrypted files to be in YAML.
 
 An example SOPS vault with all four levels of **attribute scoping** looks like this:
 

@@ -76,7 +76,8 @@ Systemd unit files: `$XDG_CONFIG_HOME/systemd/user`
 7. If any components are changed, schedule a `systemctl daemon-reload`
 8. Determine what services need to be stopped/started/restarted.
 9. Start execution.
-10. In alphabetical order, add/remove/update components.
-11. If any components with setup/cleanup scripts are installed/removed, run those scripts.
-12. Modify services as calculated in step 8.
-13. Wait for services to start/stop
+10. For components being removed, stop all services.
+11. In alphabetical order, add/remove/update components.
+12. If any components with setup/cleanup scripts are installed/removed, run those scripts.
+13. Modify services as calculated in step 8.
+15. Wait for services to reach their expected started/stopped states.

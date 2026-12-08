@@ -4,7 +4,7 @@ A Materia Repository is the source of truth for a deployment. It contains a Mate
 
 The repository is cloned from the configured [source](./reference/materia-source.5.md) as the first step of most Materia operations.
 
-Repositories are usually stored in Git but can also be another local file location.
+Repositories are usually stored in Git but can also be an OCI image or another local file location.
 
 ## Materia Manifest
 

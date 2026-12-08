@@ -43,8 +43,11 @@ Files that are general attribute vaults. Defaults to `vault.age` and `attributes
 An age file vault is a TOML file with one or more of the following tables:
 
 `[globals]`: Global attributes
+
 `[hosts]`: Attributes scoped to a host
+
 `[components]`: Attributes scoped to a component
+
 `[roles]`: Attributes scoped to a role
 
 

@@ -2,8 +2,8 @@
 title: MATERIA-MANIFEST
 section: 5
 header: User Manual
-footer: materia 0.8.0
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -44,7 +44,7 @@ Example component `server@site1`
      server@.container -> server@site1.container
 ~~~
 
-Similarly, Materia will substitue `@` signs in `[[Services]]` definitions as well with the instance name:
+Similarly, Materia will substitute `@` signs in `[[Services]]` definitions as well with the instance name:
 ~~~toml
 [[Services]]
 Service = "server@.container"
@@ -67,11 +67,13 @@ Example:
 Components = ["caddy","openldap"]
 [Hosts.localhost.Overrides.caddy.Defaults]
 port = "80"
-[Hosts.localhost.Overrides.caddy.Services]
+[[Hosts.localhost.Overrides.caddy.Services]]
 Service = "caddy.service"
 ~~~
 
 This will override the `Defaults` and `Services` entries to be the above.
+
+Note: for the `Settings` section, each key is individually overridden.
 
 ##### Hosts.Extensions
 The table can also contain an `Extensions` table that contains keys mapped to component manifests. This can be used to extend the MANIFEST.toml included with a component on a per-host basis.
@@ -86,6 +88,8 @@ port = "80"
 ~~~
 
 This will "extend" the `caddy` component's `Defaults` table to have the key-value pair `port = "80"`. If the key already exists in the table it will be updated.
+
+Note: For `[[Services]]` sections, only the `RestartedBy` and `ReloadedBy` arrays can be modified by an extension. If you need to change the `type`,`state`, etc use an [override](#hostsoverrides)
 
 #### **roles**
 
@@ -207,8 +211,8 @@ An array of service definitions, use to describe what systemd services should be
 ~~~default
 [[Services]]
 Service = "SERVICE_NAME.[service|container|pod]" # The name of the systemd service or resource to modify.
-Type = "quadlet|unit" # "Unit" services can be enabled, quadlets can't
-State = "normal|lazy|inert" # Normal units are started and stopped by materia automatically. Lazy units are only started/stopped by triggers (RestartedBy/ReloadedBy). Inert units are never touched.
+Type = "quadlet|unit" # Default quadlet. "Unit" services can be enabled, quadlets can't.
+State = "normal|lazy|inert" # Default normal. Normal units are started and stopped by materia automatically. Lazy units are only started/stopped by triggers (RestartedBy/ReloadedBy). Inert units are never touched.
 RestartedBy = ["resource"] # List of resources that, if updated by a materia run, should trigger the service to be restarted
 ReloadedBy = ["resource"] # List of resources that, if updated by a materia run, should trigger the service to be reloaded
 Disabled = false # If true, keep the unit disabled

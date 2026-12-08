@@ -12,7 +12,5 @@ Exec=/bin/sh -c "trap 'exit 0' INT TERM; while true; do echo Hello World; sleep 
 Environment=LISTEN="{{m_facts "interface.tailscale0.ip4.0"}}:{{.port}}" # use the "facts" macro via `m_facts` to access the interface fact about the host
 EnvironmentFile={{ m_dataDir "hello" }}/hello.env # use the "dataDir" macro to get the data directory for component "hello" (/var/lib/materia/components/hello)
 
-{{ snippet "autoUpdate" "registry"}} # Insert the "autoUpdate" snippet here with argument "registry". Snippets are essentially pre-made text templates that are provided by either Materia or in the repository manifest. They can take up to one argument.
-
 [Install]
 WantedBy=multi-user.target

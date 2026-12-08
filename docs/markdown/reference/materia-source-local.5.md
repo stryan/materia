@@ -2,8 +2,8 @@
 title: MATERIA-SOURCE-LOCAL
 section: 5
 header: User Manual
-footer: materia 0.8.1
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -12,7 +12,7 @@ materia-source-local - Configuration for Materia Local Repository Source
 
 ## Synopsis
 
-`/etc/materia/config.toml, $MATERIA_FILE__*`
+`/etc/materia/config.toml, $MATERIA_LOCAL__*`
 
 ## Description
 

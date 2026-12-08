@@ -61,8 +61,15 @@ func (sm ServiceManifest) state() ServiceState {
 	return sm.State
 }
 
+func (sm ServiceManifest) stype() ServiceType {
+	if sm.Type == "" {
+		return ServiceTypeQuadlet
+	}
+	return sm.Type
+}
+
 func (sm ServiceManifest) CanEnable() bool {
-	return sm.Type == ServiceTypeUnit && sm.state() != ServiceStateInert && !sm.Disabled
+	return sm.stype() == ServiceTypeUnit && sm.state() != ServiceStateInert && !sm.Disabled
 }
 
 func (sm ServiceManifest) CanStart() bool {

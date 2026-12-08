@@ -12,8 +12,8 @@ The following facts are available:
 ### host
 * `hostname`: the hostname for the current host, as provided by the OS
 
-* `interface`: The ip addresses associated with the given interface. Used in the format `interface.INTERFACENAME.IPTYPE.ADDRESS_NUMBER`
-    For example: `host.interface.tailscale0.ip4.0` would return the first IP address associated with the `tailscale0` interface.
+* `interfaces`: The ip addresses associated with the given interface. Used in the format `interface.INTERFACENAME.IPTYPE.ADDRESS_NUMBER`
+    For example: `host.interfaces.tailscale0.ip4.0` would return the first IP address associated with the `tailscale0` interface.
 
 ### materia
 

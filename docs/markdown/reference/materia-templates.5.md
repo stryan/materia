@@ -2,8 +2,8 @@
 title: MATERIA-TEMPLATES
 section: 5
 header: User Manual
-footer: materia 0.8.0
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -14,7 +14,7 @@ materia-templates - Variables, functions, and snippets accessible within Materia
 
 Materia uses the standard Go templating engine for executing resources that end in the `.gotmpl` file type.
 
-To access a attribute within a templated resource, use the standard Go Template method of accessing variables: `{{ .containerTag }}` will resolve to the `containerTag` attribute.
+To access an attribute within a templated resource, use the standard Go Template method of accessing variables: `{{ .containerTag }}` will resolve to the `containerTag` attribute.
 
 Besides normal attributes insertion, Materia also supports **macros** and **snippets**.
 
@@ -48,14 +48,14 @@ The following facts are available:
     `materia.assigned_components:` What components are assigned to the host
     `materia.installed_components:` What components are already installed
     `materia.last_revision:` The last source revision used in an update operation
-    `materia.last_run:` When the last update opperation occured
+    `materia.last_run:` When the last update operation occurred
     `materia.last_run_successful` Whether the last update operation was successful.
 
    Example: `PublishPort={{ m_facts "host.interfaces.tailscale0.ip4.0" }}:{{.port}}:{{.port}}` would template as `PublishPort=<tailscale interface IP address>:<port attribute>:<port attribute>`
 
 #### **m_default "attribute" "value"**
 
-Return a attribute's value or the provided value if the attribute is not defined
+Return an attribute's value or the provided value if the attribute is not defined
 
 #### **exists "attribute"**
 
@@ -81,6 +81,6 @@ Returns `true` if materia is running in root mode.
 
 Snippets are pre-made blocks of templated text that can be inserted with the `snippet` macro. Some come with materia, while others are defined in a component manifest or Repository manifest.
 
-Snippets are not designed for highly-dynamic text, but can take one value as an argument.
+Snippets are not designed for highly-dynamic text, but can take values as an argument.
 
-Snippets are an experimental feature
+Snippets are an experimental feature.

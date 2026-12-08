@@ -2,8 +2,8 @@
 title: MATERIA-CONFIG-FILE
 section: 5
 header: User Manual
-footer: materia 0.8.0
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -30,7 +30,7 @@ Directory that contains attributes. Defaults to `secrets`.
 
 #### `MATERIA_FILE__VAULTS`/**file.vaults**
 
-Files that are general attributes vaults. Defaults to `vault.toml`.
+Files that are general attributes vaults. Defaults to `vault.toml` and `attributes.toml`.
 
 #### `MATERIA_FILE__LOAD_ALL_VAULTS`/**file.load_all_vaults**
 
@@ -42,8 +42,11 @@ Whether to load all vault files that exist without filtering by role, or filenam
 A file vault is a TOML file with one or more of the following tables:
 
 `[globals]`: Global attributes
+
 `[hosts]`: Attributes scoped to a host
+
 `[components]`: Attributes scoped to a component
+
 `[roles]`: Attributes scoped to a role
 
 

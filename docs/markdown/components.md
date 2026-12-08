@@ -46,6 +46,8 @@ Defaults.containerTag = "latest"
 
 [[Services]]
 Service = "hello.service"
+Type = "quadlet" # Default setting, commonly left out
+State = "normal" # Default setting, commonly left out
 RestartedBy = [ "hello.container" ]
 ReloadedBy = [ "conf/config.toml" ]
 ~~~

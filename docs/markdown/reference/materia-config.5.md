@@ -2,8 +2,8 @@
 title: MATERIA-CONFIG
 section: 5
 header: User Manual
-footer: materia 0.8.0
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -80,11 +80,11 @@ Root directory for materia directories. Defaults to `/var/lib/materia` for root 
 
 #### `MATERIA_SOURCE_DIR`/**source_dir**
 
-Directory where materia keeps local cache of source repository. Defaults to `MATERIA_DATA_DIR/source`
+Directory where materia keeps local cache of source repository. Defaults to `MATERIA_DIR/source`
 
 #### `MATERIA_OUTPUT_DIR`/**output_dir**
 
-Directory where materia outputs `lastrun`,`lastplan`, and other output state files. Defaults to `MATERIA_DATA_DIR/output`
+Directory where materia outputs `lastrun`,`lastplan`, and other output state files. Defaults to `MATERIA_DIR/output`
 
 #### `MATERIA_QUADLET_DIR`/**quadlet_dir**
 
@@ -92,15 +92,15 @@ Directory where materia installs quadlet files. Defaults to `/etc/containers/sys
 
 #### `MATERIA_SERVICE_DIR`/**service_dir**
 
-Directory where materia installs non-generated systemd unit files. Defaults to `/etc/systemd/system` for root and `XDG_DATA_HOME/systemd/user` for nonroot.
+Directory where materia installs non-generated systemd unit files. Defaults to `/etc/systemd/system` for root and `XDG_CONFIG_HOME/systemd/user` for nonroot.
 
 #### `MATERIA_SCRIPTS_DIR`/**scripts_dir**
 
-Directory where materia installs scripts resources. Defaults to `/usr/local/bin/` for root and `$HOME /.local/bin` for nonroot.
+Directory where materia installs scripts resources. Defaults to `/usr/local/bin/` for root and `$HOME/.local/bin` for nonroot.
 
 #### `MATERIA_REMOTE_DIR`/**remote_dir**
 
-Directory where materia keeps local cache of remote components. Defaults to `MATERIA_DATA_DIR/remote`
+Directory where materia keeps local cache of remote components. Defaults to `MATERIA_DIR/remote`
 
 #### `MATERIA_ROOTLESS`/**rootless**
 
@@ -110,7 +110,7 @@ Enables `rootless` mode for Materia in a container. Causes materia to parse its 
 
 #### `MATERIA_APPMODE`/**appmode**
 
-Generate `.app` files with when installing quadlets to keep them compatible with Podman 5 `podman quadlet commands`.
+Generate `.app` files when installing quadlets to keep them compatible with Podman 5 `podman quadlet commands`.
 
 Soft-Deprecated: Podman 6 no longer uses `.app` files so this feature will not be updated
 

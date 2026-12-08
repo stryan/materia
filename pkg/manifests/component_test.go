@@ -22,7 +22,7 @@ port = "8080"
 	// an override that says nothing about Settings keeps them
 	defaultsOnly, err := LoadComponentManifestFromContent([]byte("[Defaults]\nport = \"80\"\n"))
 	require.NoError(t, err)
-	merged, err := MergeComponentManifests(original, defaultsOnly)
+	merged, err := OverrideComponentManifests(original, defaultsOnly)
 	require.NoError(t, err)
 	assert.Equal(t, "80", merged.Defaults["port"])
 	assert.True(t, merged.Settings.GetNoRestart())
@@ -32,7 +32,7 @@ port = "8080"
 	// an override replaces only the settings it sets, and can clear one
 	someSettings, err := LoadComponentManifestFromContent([]byte("[Settings]\nNoRestart = false\nCleanupScript = \"\"\n"))
 	require.NoError(t, err)
-	merged, err = MergeComponentManifests(original, someSettings)
+	merged, err = OverrideComponentManifests(original, someSettings)
 	require.NoError(t, err)
 	assert.False(t, merged.Settings.GetNoRestart())
 	assert.Equal(t, "setup.sh", merged.Settings.GetSetupScript())
