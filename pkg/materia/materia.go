@@ -465,8 +465,5 @@ func (m *Materia) Close() error {
 	if err := m.Host.Close(); err != nil {
 		log.Warnf("error closing host manager: %v", err)
 	}
-	// if err := m.SaveMetrics(context.TODO()); err != nil {
-	// 	log.Warnf("error saving metrics file: %v", err)
-	// }
 	return nil
 }

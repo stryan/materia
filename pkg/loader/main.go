@@ -25,8 +25,8 @@ func NewHostComponentPipeline(mgr components.ComponentReader, cont SecretsManage
 	return &ComponentLoadPipeline{
 		stages: []ComponentLoadStage{
 			&ComponentInitStage{manager: mgr},
-			&ManifestLoadStage{manager: mgr},
 			&ResourceDiscoveryStage{manager: mgr},
+			&ManifestLoadStage{manager: mgr},
 			&ComponentInstanceStage{},
 			&QuadletObjectExtractorStage{},
 			&SecretDiscoveryStage{manager: cont},
@@ -39,12 +39,12 @@ func NewSourceComponentPipeline(mgr components.ComponentReader, macros macros.Ma
 	return &ComponentLoadPipeline{
 		stages: []ComponentLoadStage{
 			&ComponentInitStage{manager: mgr},
+			&ResourceDiscoveryStage{manager: mgr},
 			&ManifestLoadStage{
 				manager:    mgr,
 				overrides:  overrides,
 				extensions: extensions,
 			},
-			&ResourceDiscoveryStage{manager: mgr},
 			&TemplateProcessorStage{macros: macros, attrs: attrs},
 			&ComponentInstanceStage{},
 			&SecretInjectorStage{attrs: attrs},

@@ -258,6 +258,7 @@ func getDefaultPriority(a actions.Action) (int, error) {
 		components.ResourceTypeComponent: {
 			actions.ActionInstall: 2, actions.ActionCleanup: 2,
 			actions.ActionSetup: 5, actions.ActionRemove: 4,
+			actions.ActionUpdate: 2,
 		},
 		components.ResourceTypeDirectory: {
 			actions.ActionInstall: 2, actions.ActionRemove: 4,

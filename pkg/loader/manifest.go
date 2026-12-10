@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"charm.land/log/v2"
 	"primamateria.systems/materia/pkg/components"
 	"primamateria.systems/materia/pkg/manifests"
 )
@@ -15,9 +16,17 @@ type ManifestLoadStage struct {
 }
 
 func (s *ManifestLoadStage) Process(ctx context.Context, comp *components.Component) error {
-	manifest, err := s.manager.GetManifest(comp)
+	manifestResource, err := comp.Resources.Get(manifests.MateriaManifestFile)
 	if err != nil {
-		return fmt.Errorf("can't load source component %v manifest: %w", comp.Name, err)
+		if comp.State == components.StateCorrupt {
+			log.Debug("skipping manifest load stage for corrupted component without manifest file", "component", comp.Name)
+			return nil
+		}
+		return err
+	}
+	manifest, err := manifests.LoadComponentManifestFromContent([]byte(manifestResource.Content))
+	if err != nil {
+		return fmt.Errorf("can't load component %v manifest: %w", comp.Name, err)
 	}
 	if len(s.overrides) > 0 {
 		for _, override := range s.overrides {
@@ -47,6 +56,8 @@ type StateInjectorStage struct {
 }
 
 func (s *StateInjectorStage) Process(ctx context.Context, comp *components.Component) error {
-	comp.State = s.state
+	if comp.State == components.StateUnknown {
+		comp.State = s.state
+	}
 	return nil
 }

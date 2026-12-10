@@ -1,14 +1,9 @@
 package components
 
-import (
-	"primamateria.systems/materia/pkg/manifests"
-)
-
 type ComponentReader interface {
 	Validate() error
 	GetComponent(string) (*Component, error)
 	GetResource(*Component, string) (Resource, error)
-	GetManifest(*Component) (*manifests.ComponentManifest, error)
 	ReadResource(Resource) (string, error)
 	ListResources(*Component) ([]Resource, error)
 	ComponentExists(string) (bool, error)
@@ -20,6 +15,7 @@ type ComponentWriter interface {
 	Validate() error
 	InstallComponent(string) error
 	RemoveComponent(string) error
+	UpdateComponent(string) error
 	InstallResource(Resource, []byte) error
 	RemoveResource(Resource) error
 	PurgeComponent(*Component) error

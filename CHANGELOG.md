@@ -20,6 +20,7 @@ Best effort list of major changes and bugfixes
     - This is only relevant if you're running multiple materia/materia-related instances as the same user
 - feat: `lock_timeout` setting to determine in seconds how long to wait when attempted to grab shared materia lock
 - feat/chore: update built-in `age` dependency to support PQC
+- feat: materia now attempts to recover from a full data directory (`/var/lib/materia`) deletion
 - deprecated: removed `podman_command` setting and associated features
 - bugfix: improve dbus based locking
 - bugfix: fix reading from source subpath failing if subpath isn't already created

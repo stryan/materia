@@ -154,18 +154,19 @@ func (s *SourceComponentRepository) Clean() error {
 }
 
 func (s *SourceComponentRepository) GetComponent(name string) (*components.Component, error) {
-	if strings.Contains(name, "@") {
-		name = strings.Split(name, "@")[0]
-	}
-	path, err := s.getPrefix(name)
-	if err != nil {
-		return nil, err
-	}
 	c, err := components.NewComponent(name)
 	if err != nil {
 		return nil, err
 	}
 	c.State = components.StateFresh
+	pathName := name
+	if strings.Contains(name, "@") {
+		pathName = strings.Split(name, "@")[0]
+	}
+	path, err := s.getPrefix(pathName)
+	if err != nil {
+		return nil, err
+	}
 	log.Debugf("loading source component %v from path %v", c.Name, path)
 
 	resources, err := s.loadResources(c, path)

@@ -284,68 +284,6 @@ func (_c *MockSourceManager_GetComponent_Call) RunAndReturn(run func(s string) (
 	return _c
 }
 
-// GetManifest provides a mock function for the type MockSourceManager
-func (_mock *MockSourceManager) GetManifest(component *components.Component) (*manifests.ComponentManifest, error) {
-	ret := _mock.Called(component)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetManifest")
-	}
-
-	var r0 *manifests.ComponentManifest
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(*components.Component) (*manifests.ComponentManifest, error)); ok {
-		return returnFunc(component)
-	}
-	if returnFunc, ok := ret.Get(0).(func(*components.Component) *manifests.ComponentManifest); ok {
-		r0 = returnFunc(component)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*manifests.ComponentManifest)
-		}
-	}
-	if returnFunc, ok := ret.Get(1).(func(*components.Component) error); ok {
-		r1 = returnFunc(component)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// MockSourceManager_GetManifest_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetManifest'
-type MockSourceManager_GetManifest_Call struct {
-	*mock.Call
-}
-
-// GetManifest is a helper method to define mock.On call
-//   - component *components.Component
-func (_e *MockSourceManager_Expecter) GetManifest(component any) *MockSourceManager_GetManifest_Call {
-	return &MockSourceManager_GetManifest_Call{Call: _e.mock.On("GetManifest", component)}
-}
-
-func (_c *MockSourceManager_GetManifest_Call) Run(run func(component *components.Component)) *MockSourceManager_GetManifest_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 *components.Component
-		if args[0] != nil {
-			arg0 = args[0].(*components.Component)
-		}
-		run(
-			arg0,
-		)
-	})
-	return _c
-}
-
-func (_c *MockSourceManager_GetManifest_Call) Return(componentManifest *manifests.ComponentManifest, err error) *MockSourceManager_GetManifest_Call {
-	_c.Call.Return(componentManifest, err)
-	return _c
-}
-
-func (_c *MockSourceManager_GetManifest_Call) RunAndReturn(run func(component *components.Component) (*manifests.ComponentManifest, error)) *MockSourceManager_GetManifest_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // GetResource provides a mock function for the type MockSourceManager
 func (_mock *MockSourceManager) GetResource(component *components.Component, s string) (components.Resource, error) {
 	ret := _mock.Called(component, s)

@@ -16,12 +16,13 @@ func _() {
 	_ = x[StateNeedUpdate-5]
 	_ = x[StateNeedRemoval-6]
 	_ = x[StateRemoved-7]
-	_ = x[StateRoot-8]
+	_ = x[StateCorrupt-8]
+	_ = x[StateRoot-9]
 }
 
-const _ComponentLifecycle_name = "UnknownStaleFreshOKMayNeedUpdateNeedUpdateNeedRemovalRemovedRoot"
+const _ComponentLifecycle_name = "UnknownStaleFreshOKMayNeedUpdateNeedUpdateNeedRemovalRemovedCorruptRoot"
 
-var _ComponentLifecycle_index = [...]uint8{0, 7, 12, 17, 19, 32, 42, 53, 60, 64}
+var _ComponentLifecycle_index = [...]uint8{0, 7, 12, 17, 19, 32, 42, 53, 60, 67, 71}
 
 func (i ComponentLifecycle) String() string {
 	idx := int(i) - 0

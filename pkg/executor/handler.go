@@ -13,6 +13,7 @@ var handlerList = map[components.ResourceType]map[actions.ActionType]actionHandl
 	components.ResourceTypeComponent: {
 		actions.ActionInstall: installComponent,
 		actions.ActionRemove:  removeComponent,
+		actions.ActionUpdate:  updateComponent,
 	},
 	components.ResourceTypeVolume: {
 		actions.ActionInstall: installOrUpdateFile,

@@ -105,6 +105,21 @@ func writeFile(ctx context.Context, tc testcontainers.Container, path, content s
 	return tc.CopyFileToContainer(ctx, file.Name(), path, 0o755)
 }
 
+func removeFiles(ctx context.Context, tc testcontainers.Container, path string) error {
+	if path == "" || path == "/" || strings.HasPrefix(path, "/ ") {
+		return fmt.Errorf("you sure about this one chief: %v", path)
+	}
+	code, out, err := runInContainer(ctx, tc, nil, "rm", "-rf", path)
+	if err != nil {
+		return err
+	}
+	if code != 0 {
+		log.Info(out)
+		return fmt.Errorf("error deleting %v: ec %v", path, code)
+	}
+	return nil
+}
+
 func compareFile(ctx context.Context, tc testcontainers.Container, left, right string) ([]diffmatchpatch.Diff, error) {
 	dmp := diffmatchpatch.New()
 

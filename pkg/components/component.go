@@ -51,6 +51,7 @@ const (
 	StateNeedUpdate
 	StateNeedRemoval
 	StateRemoved
+	StateCorrupt
 	StateRoot
 )
 

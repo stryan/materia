@@ -70,7 +70,9 @@ func (p *Planner) Plan(ctx context.Context, installedComponents, assignedCompone
 			}
 		} else {
 			log.Debugf("planning updated component %v", currentTree.Name)
-			currentTree.Host.State = components.StateMayNeedUpdate
+			if currentTree.Host.State != components.StateCorrupt {
+				currentTree.Host.State = components.StateMayNeedUpdate
+			}
 			currentTree.Source.State = components.StateFresh
 			actions, err := p.PlanUpdatedComponent(ctx, currentTree)
 			if err != nil {
@@ -289,6 +291,15 @@ func generateUpdatedComponentResources(ctx context.Context, mgr HostStateManager
 	toRemove := host.Resources.Difference(source.Resources)
 	toInstall := source.Resources.Difference(host.Resources)
 	potentialUpdates := host.Resources.Intersection(source.Resources)
+
+	if host.State == components.StateCorrupt {
+		// TODO properly determine component directories state
+		diffActions = append(diffActions, actions.Action{
+			Todo:   actions.ActionUpdate,
+			Parent: host.InstanceName(),
+			Target: components.Resource{Parent: host.InstanceName(), Kind: components.ResourceTypeComponent, Path: host.InstanceName()},
+		})
+	}
 
 	for _, v := range toRemove.List() {
 		if v.Kind == components.ResourceTypeDropin || v.Kind == components.ResourceTypeDropinDir {

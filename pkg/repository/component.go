@@ -114,81 +114,79 @@ func (r *HostComponentRepository) GetComponent(name string) (*components.Compone
 		return nil, err
 	}
 	dpath, err := openComp(r.dataPrefix, oldComp)
-	if err != nil {
+	if errors.Is(err, components.ErrCorruptComponent) {
+		log.Warn("component data path corrupt", "component", name)
+		oldComp.State = components.StateCorrupt
+	} else if err != nil {
 		return nil, err
+	} else {
+		defer func() { _ = dpath.Close() }()
 	}
-	defer func() { _ = dpath.Close() }()
 	qpath, err := openComp(r.quadletPrefix, oldComp)
-	if err != nil {
+	if errors.Is(err, components.ErrCorruptComponent) {
+		log.Warn("component quadlet path corrupt", "component", name)
+		oldComp.State = components.StateCorrupt
+	} else if err != nil {
 		return nil, err
+	} else {
+		defer func() { _ = qpath.Close() }()
 	}
-	defer func() { _ = qpath.Close() }()
+	if dpath == nil && qpath == nil {
+		return nil, fmt.Errorf("component %v does not exist", name)
+	}
 	// load resources
 	log.Debug("loading component", "component", oldComp.InstanceName())
-	if _, err := dpath.Stat(manifests.ComponentManifestFile); err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return nil, components.ErrCorruptComponent
-		}
-		return nil, err
-	}
-	manifestResource, err := r.newResource(oldComp, dpath, false, manifests.ComponentManifestFile)
-	if err != nil {
-		return nil, err
-	}
-	err = oldComp.Resources.Add(manifestResource)
-	if err != nil {
-		return nil, err
-	}
-	err = fs.WalkDir(dpath.FS(), ".", func(fullPath string, d fs.DirEntry, err error) error {
+	// TODO decide if this is still needed
+	// if _, err := dpath.Stat(manifests.ComponentManifestFile); err != nil {
+	// 	if errors.Is(err, fs.ErrNotExist) {
+	// 		return nil, components.ErrCorruptComponent
+	// 	}
+	// 	return nil, err
+	// }
+	if dpath != nil {
+		err = fs.WalkDir(dpath.FS(), ".", func(fullPath string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if fullPath == "." || atomic.TmpFileRegex.MatchString(d.Name()) {
+				return nil
+			}
+			newRes, err := r.newResource(oldComp, dpath, false, fullPath)
+			if err != nil {
+				return err
+			}
+			return oldComp.Resources.Add(newRes)
+		})
 		if err != nil {
-			return err
+			return nil, err
 		}
-		if fullPath == "." || fullPath == manifests.ComponentManifestFile || atomic.TmpFileRegex.MatchString(d.Name()) {
-			return nil
-		}
-		newRes, err := r.newResource(oldComp, dpath, false, fullPath)
-		if err != nil {
-			return err
-		}
-		return oldComp.Resources.Add(newRes)
-	})
-	if err != nil {
-		return nil, err
 	}
-	err = fs.WalkDir(qpath.FS(), ".", func(fullPath string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if fullPath == "." || fullPath == ".materia_managed" || atomic.TmpFileRegex.MatchString(d.Name()) {
-			return nil
-		}
+	if qpath != nil {
+		err = fs.WalkDir(qpath.FS(), ".", func(fullPath string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if fullPath == "." || fullPath == ".materia_managed" || atomic.TmpFileRegex.MatchString(d.Name()) {
+				return nil
+			}
 
-		newRes, err := r.newResource(oldComp, qpath, true, fullPath)
-		if err != nil {
-			return err
-		}
+			newRes, err := r.newResource(oldComp, qpath, true, fullPath)
+			if err != nil {
+				return err
+			}
 
-		return oldComp.Resources.Add(newRes)
-	})
-	if err != nil {
-		return nil, err
+			return oldComp.Resources.Add(newRes)
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	if !oldComp.Resources.Contains(manifests.ComponentManifestFile) {
+		log.Warn("installed component missing manifest file", "component", name)
+		oldComp.State = components.StateCorrupt
 	}
 
 	return oldComp, nil
-}
-
-func (r *HostComponentRepository) GetManifest(parent *components.Component) (*manifests.ComponentManifest, error) {
-	root, err := openComp(r.dataPrefix, parent)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = root.Close() }()
-	content, err := root.ReadFile(manifests.ComponentManifestFile)
-	if err != nil {
-		return nil, err
-	}
-
-	return manifests.LoadComponentManifestFromContent(content)
 }
 
 func (r *HostComponentRepository) GetResource(parent *components.Component, name string) (components.Resource, error) {
@@ -276,16 +274,21 @@ func (r *HostComponentRepository) ListResources(c *components.Component) ([]comp
 
 func (r *HostComponentRepository) ListComponentNames() ([]string, error) {
 	var compPaths []string
-	entries, err := os.ReadDir(r.dataPrefix)
+	dentries, err := os.ReadDir(r.dataPrefix)
 	if err != nil {
 		return nil, err
 	}
-	for _, v := range entries {
+	qentries, err := os.ReadDir(r.quadletPrefix)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range append(dentries, qentries...) {
 		if v.IsDir() {
 			compPaths = append(compPaths, v.Name())
 		}
 	}
 	slices.Sort(compPaths)
+	compPaths = slices.Compact(compPaths)
 	return compPaths, nil
 }
 
@@ -333,6 +336,38 @@ func (r *HostComponentRepository) UpdateComponent(c string) error {
 	if c == "" {
 		return errors.New("invalid component")
 	}
+	droot, err := r.dRoot()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = droot.Close() }()
+
+	qroot, err := r.qRoot()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = qroot.Close() }()
+	if err := droot.Mkdir(c, 0o755); err != nil && !errors.Is(err, os.ErrExist) {
+		return fmt.Errorf("error updating component %v: %w", c, err)
+	}
+	defer func() {
+		if err != nil {
+			_ = droot.RemoveAll(c)
+		}
+	}()
+	if err := qroot.Mkdir(c, 0o755); err != nil && !errors.Is(err, os.ErrExist) {
+		return fmt.Errorf("error updating component %v: %w", c, err)
+	}
+	defer func() {
+		if err != nil {
+			_ = qroot.RemoveAll(c)
+		}
+	}()
+
+	if err := qroot.WriteFile(filepath.Join(c, ".materia_managed"), nil, 0o644); err != nil {
+		return fmt.Errorf("error updating component %v: %w", c, err)
+	}
+
 	return nil
 }
 

@@ -69,8 +69,9 @@ func Test_GetComponent_Corrupt(t *testing.T) {
 	_ = fix.install(t, "test")
 	require.NoError(t, os.Remove(fix.Data("test", manifests.MateriaManifestFile)))
 
-	_, err := fix.repo.GetComponent("test")
-	require.ErrorIs(t, err, components.ErrCorruptComponent)
+	comp, err := fix.repo.GetComponent("test")
+	require.NoError(t, err)
+	require.Equal(t, comp.State, components.StateCorrupt)
 }
 
 func Test_RemoveComponent(t *testing.T) {

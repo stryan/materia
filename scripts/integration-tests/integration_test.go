@@ -85,6 +85,20 @@ func TestRepo2_ComplexCase(t *testing.T) {
 	require.NoError(t, runMateriaCmd(ctx, tc, "update"))
 }
 
+func TestRepo2_WipeAndRebuild(t *testing.T) {
+	ctx := context.Background()
+	require.NoError(t, reset(ctx, tc, false))
+	testcase := simpleRepo2
+	trackServices(testcase)
+	require.NoError(t, setEnv(ctx, tc, "MATERIA_CONFIG", filepath.Join(testcase.Destination(), "config", "config.toml")))
+
+	// require.NoError(t, runMateriaCmd(ctx, tc, "plan"))
+	log.Info("executing")
+	require.NoError(t, runMateriaCmd(ctx, tc, "update"))
+	require.NoError(t, removeFiles(ctx, tc, "/var/lib/materia"))
+	require.NoError(t, runMateriaCmd(ctx, tc, "update"))
+}
+
 func Test_Sops(t *testing.T) {
 	ctx := context.Background()
 	require.NoError(t, reset(ctx, tc, false))
