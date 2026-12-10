@@ -46,6 +46,13 @@ func (m *ManagedDir) Install(ctx context.Context, path string, data []byte) erro
 		return err
 	}
 	defer func() { _ = root.Close() }()
+	if strings.HasSuffix(path, "/") && len(data) == 0 {
+		err := root.Mkdir(path, 0o755)
+		if err != nil && !errors.Is(err, fs.ErrExist) {
+			return err
+		}
+		return nil
+	}
 	return atomic.Write(root, path, m.mode, data)
 }
 
@@ -67,14 +74,14 @@ func (m *ManagedDir) List(ctx context.Context, subpath, prefix string) ([]string
 	}
 	defer func() { _ = root.Close() }()
 	rfs := root.FS()
-	rootpath := subpath
-	if rootpath == "" {
-		rootpath = "."
-	}
+	rootpath := filepath.Clean(subpath)
 	var result []string
 	err = fs.WalkDir(rfs, rootpath, func(path string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		if e.Name() == rootpath {
+			return nil
 		}
 		if strings.HasPrefix(e.Name(), prefix) {
 			result = append(result, e.Name())

@@ -64,7 +64,7 @@ func (s *ReloadValidator) Validate(steps []actions.Action) error {
 	maxSteps := len(steps)
 
 	for _, a := range steps {
-		if (a.Target.Kind == components.ResourceTypeService || a.Target.IsQuadlet()) && a.Todo == actions.ActionInstall {
+		if (a.Target.Kind == components.ResourceTypeUnit || a.Target.IsQuadlet()) && a.Todo == actions.ActionInstall {
 			needReload = true
 		}
 

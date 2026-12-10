@@ -932,6 +932,69 @@ func (_c *MockHostManager_ImportVolume_Call) RunAndReturn(run func(context1 cont
 	return _c
 }
 
+// InstallCombinedUnit provides a mock function for the type MockHostManager
+func (_mock *MockHostManager) InstallCombinedUnit(context1 context.Context, resource components.Resource, bytes []byte) error {
+	ret := _mock.Called(context1, resource, bytes)
+
+	if len(ret) == 0 {
+		panic("no return value specified for InstallCombinedUnit")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, components.Resource, []byte) error); ok {
+		r0 = returnFunc(context1, resource, bytes)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockHostManager_InstallCombinedUnit_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'InstallCombinedUnit'
+type MockHostManager_InstallCombinedUnit_Call struct {
+	*mock.Call
+}
+
+// InstallCombinedUnit is a helper method to define mock.On call
+//   - context1 context.Context
+//   - resource components.Resource
+//   - bytes []byte
+func (_e *MockHostManager_Expecter) InstallCombinedUnit(context1 any, resource any, bytes any) *MockHostManager_InstallCombinedUnit_Call {
+	return &MockHostManager_InstallCombinedUnit_Call{Call: _e.mock.On("InstallCombinedUnit", context1, resource, bytes)}
+}
+
+func (_c *MockHostManager_InstallCombinedUnit_Call) Run(run func(context1 context.Context, resource components.Resource, bytes []byte)) *MockHostManager_InstallCombinedUnit_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 components.Resource
+		if args[1] != nil {
+			arg1 = args[1].(components.Resource)
+		}
+		var arg2 []byte
+		if args[2] != nil {
+			arg2 = args[2].([]byte)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockHostManager_InstallCombinedUnit_Call) Return(err error) *MockHostManager_InstallCombinedUnit_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockHostManager_InstallCombinedUnit_Call) RunAndReturn(run func(context1 context.Context, resource components.Resource, bytes []byte) error) *MockHostManager_InstallCombinedUnit_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // InstallComponent provides a mock function for the type MockHostManager
 func (_mock *MockHostManager) InstallComponent(s string) error {
 	ret := _mock.Called(s)
@@ -1812,6 +1875,63 @@ func (_c *MockHostManager_ReadResource_Call) Return(s string, err error) *MockHo
 }
 
 func (_c *MockHostManager_ReadResource_Call) RunAndReturn(run func(resource components.Resource) (string, error)) *MockHostManager_ReadResource_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RemoveCombinedUnit provides a mock function for the type MockHostManager
+func (_mock *MockHostManager) RemoveCombinedUnit(context1 context.Context, resource components.Resource) error {
+	ret := _mock.Called(context1, resource)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RemoveCombinedUnit")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, components.Resource) error); ok {
+		r0 = returnFunc(context1, resource)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockHostManager_RemoveCombinedUnit_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RemoveCombinedUnit'
+type MockHostManager_RemoveCombinedUnit_Call struct {
+	*mock.Call
+}
+
+// RemoveCombinedUnit is a helper method to define mock.On call
+//   - context1 context.Context
+//   - resource components.Resource
+func (_e *MockHostManager_Expecter) RemoveCombinedUnit(context1 any, resource any) *MockHostManager_RemoveCombinedUnit_Call {
+	return &MockHostManager_RemoveCombinedUnit_Call{Call: _e.mock.On("RemoveCombinedUnit", context1, resource)}
+}
+
+func (_c *MockHostManager_RemoveCombinedUnit_Call) Run(run func(context1 context.Context, resource components.Resource)) *MockHostManager_RemoveCombinedUnit_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 components.Resource
+		if args[1] != nil {
+			arg1 = args[1].(components.Resource)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockHostManager_RemoveCombinedUnit_Call) Return(err error) *MockHostManager_RemoveCombinedUnit_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockHostManager_RemoveCombinedUnit_Call) RunAndReturn(run func(context1 context.Context, resource components.Resource) error) *MockHostManager_RemoveCombinedUnit_Call {
 	_c.Call.Return(run)
 	return _c
 }

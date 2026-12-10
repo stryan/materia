@@ -322,7 +322,7 @@ func getDefaultPriority(a actions.Action) (int, error) {
 			actions.ActionCleanup: 7, actions.ActionDump: 2, actions.ActionEnsure: 5, actions.ActionImport: 4,
 			actions.ActionStart: 6, actions.ActionStop: 1, actions.ActionRestart: 6, actions.ActionReload: 6,
 		},
-		components.ResourceTypeService: {
+		components.ResourceTypeUnit: {
 			actions.ActionInstall: 3, actions.ActionUpdate: 3, actions.ActionRemove: 3,
 			actions.ActionRestart: 6, actions.ActionStart: 6, actions.ActionEnable: 6,
 			actions.ActionDisable: 6, actions.ActionStop: 1, actions.ActionReload: 6,

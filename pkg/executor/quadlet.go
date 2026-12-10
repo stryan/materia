@@ -61,7 +61,7 @@ func ensureQuadlet(ctx context.Context, e *Executor, v actions.Action) error {
 		Target: components.Resource{
 			Parent: v.Parent,
 			Path:   v.Target.Service(),
-			Kind:   components.ResourceTypeService,
+			Kind:   components.ResourceTypeUnit,
 		},
 	}, e.defaultTimeout)
 	if err != nil {

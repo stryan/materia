@@ -26,6 +26,7 @@ var testcases = []TestCase{
 	componentScripts,
 	instancedComponents,
 	containerWithBuild,
+	provenanceRepo,
 
 	exampleRepo,
 	exampleRepoBranch,
@@ -646,6 +647,30 @@ var serverModeAgent = TestCase{
 	},
 }
 
+var provenanceRepo = TestCase{
+	Name: "provenance",
+	Config: mustConfig("provenance", map[string]any{
+		"hostname":            "localhost",
+		"quiet":               "true",
+		"file.base_dir":       "attributes",
+		"source.kind":         "local",
+		"source.url":          fmt.Sprintf("file:///root/tests/%v/source", "provenance"),
+		"lock":                "file",
+		"executor.verbose":    "true",
+		"executor.provenance": "true",
+	}),
+	Source: TestRepo{
+		Manifest:   defaultManifest("hello"),
+		Components: []TestComponent{helloUnits},
+	},
+	Output: TestOutput{
+		ActiveServices:   []string{},
+		InactiveServices: []string{},
+		Components:       []string{"hello"},
+		Files:            helloUnits.Output,
+	},
+}
+
 func newConfig(input map[string]any) (*koanf.Koanf, error) {
 	k := koanf.New(".")
 	if err := k.Load(confmap.Provider(input, "."), nil); err != nil {
@@ -664,13 +689,14 @@ func mustConfig(name string, input map[string]any) *koanf.Koanf {
 
 func defaultConfig(name string) *koanf.Koanf {
 	return mustConfig(name, map[string]any{
-		"hostname":         "localhost",
-		"quiet":            "true",
-		"file.base_dir":    "attributes",
-		"source.kind":      "local",
-		"source.url":       fmt.Sprintf("file:///root/tests/%v/source", name),
-		"lock":             "file",
-		"executor.verbose": "true",
+		"hostname":            "localhost",
+		"quiet":               "true",
+		"file.base_dir":       "attributes",
+		"source.kind":         "local",
+		"source.url":          fmt.Sprintf("file:///root/tests/%v/source", name),
+		"lock":                "file",
+		"executor.verbose":    "true",
+		"executor.provenance": "false",
 	})
 }
 

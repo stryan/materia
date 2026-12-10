@@ -2,8 +2,8 @@
 title: MATERIA-CONFIG-EXECUTOR
 section: 5
 header: User Manual
-footer: materia 0.8.0
-date: October 2026
+footer: materia 0.8.3
+date: December 2026
 author: stryan
 ---
 
@@ -29,6 +29,13 @@ Presented in `environmental variable`/**TOML config line option** format.
 Defaults to `false`.
 
 If an error occurs while installing a component resulting in an execution failure, purge the failed component.
+
+#### `MATERIA_EXECUTOR__PROVENANCE`/**executor.provenance**
+
+Whether to install "provenance" files along with resource files
+
+Action by resource type:
+ - systemd Unit files: Installs a `foo.service.d/00-materia-provenance.conf` drop-in file containing what component installed the unit
 
 #### `MATERIA_EXECUTOR__MATERIA_DIR`/**executor.materia_dir**
 

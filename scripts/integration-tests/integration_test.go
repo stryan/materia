@@ -455,6 +455,24 @@ func Test_InstancedComponents(t *testing.T) {
 	require.NoError(t, checkTestCase(ctx, tc, testcase))
 }
 
+func Test_UnitProvenance(t *testing.T) {
+	ctx := context.Background()
+	require.NoError(t, reset(ctx, tc, false))
+	testcase := provenanceRepo
+	trackServices(testcase)
+	require.NoError(t, setEnv(ctx, tc, "MATERIA_CONFIG", filepath.Join(testcase.Destination(), "config", "config.toml")))
+	require.NoError(t, runMateriaCmd(ctx, tc, "update"))
+	require.NoError(t, checkTestCase(ctx, tc, testcase))
+
+	require.NoError(t, removeFiles(ctx, tc, "/var/lib/materia/source/components/hello/hello.service"))
+	require.NoError(t, runMateriaCmd(ctx, tc, "--nosync", "update"))
+
+	require.False(t, fileExists(ctx, tc, "/etc/systemd/system/hello.service.d/00-materia-provenance.conf"))
+	require.False(t, fileExists(ctx, tc, "/etc/systemd/system/hello.service.d"))
+	require.False(t, fileExists(ctx, tc, "/etc/systemd/system/hello.service"))
+	require.True(t, fileExists(ctx, tc, "/etc/containers/systemd/hello/hello.container"))
+}
+
 func Test_ServerMode(t *testing.T) {
 	ctx := context.Background()
 	require.NoError(t, reset(ctx, tc, false))

@@ -21,6 +21,8 @@ var (
 	ErrCorruptComponent = errors.New("error corrupt component")
 	ErrUnloadedManifest = errors.New("error unloaded manifest")
 	dropInDirRegex      = regexp.MustCompile(`^([a-zA-Z0-9_@][a-zA-Z0-9_@-]*-?\.)?[a-z]+\.d$`)
+	ManagedFile         = ".materia_managed"
+	ProvenanceDropin    = "00-materia-provenance.conf"
 )
 
 type Component struct {
@@ -297,7 +299,7 @@ func FindResourceType(file string) ResourceType {
 		}
 		return ResourceTypeFile
 	case ".service", ".timer", ".target", ".socket", ".path", ".mount", ".automount", ".swap", ".slice", ".scope", ".device": // IDEA parse from man page?
-		return ResourceTypeService
+		return ResourceTypeUnit
 	case ".sh":
 		return ResourceTypeScript
 	case ".conf":

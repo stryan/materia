@@ -50,5 +50,7 @@ type HostManager interface {
 	InstallScript(context.Context, string, []byte) error
 	RemoveScript(context.Context, string) error
 	InstallUnit(context.Context, string, []byte) error
+	InstallCombinedUnit(context.Context, components.Resource, []byte) error
 	RemoveUnit(context.Context, string) error
+	RemoveCombinedUnit(context.Context, components.Resource) error
 }

@@ -683,7 +683,7 @@ func getServiceManifestAction(sm manifests.ServiceManifest, parent *components.C
 		act = actions.Action{
 			Todo:   a,
 			Parent: parent.InstanceName(),
-			Target: components.Resource{Parent: parent.Name, Path: sm.Service, Kind: components.ResourceTypeService},
+			Target: components.Resource{Parent: parent.Name, Path: sm.Service, Kind: components.ResourceTypeUnit},
 		}
 	} else if act, err = resourceActionWithMetadata(res, parent, a); err != nil {
 		return actions.Action{}, err
@@ -707,7 +707,7 @@ func resourceActionWithMetadata(res components.Resource, parent *components.Comp
 		return actions.Action{}, fmt.Errorf("can't create resource action with metadata from type %v", a)
 	}
 
-	if !res.IsQuadlet() && res.Kind != components.ResourceTypeService {
+	if !res.IsQuadlet() && res.Kind != components.ResourceTypeUnit {
 		return actions.Action{}, fmt.Errorf("can't create resource service action from non-quadlet %v", res)
 	}
 

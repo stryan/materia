@@ -111,7 +111,7 @@ func TestExecute_Services(t *testing.T) {
 					Path:       "hello.service",
 					HostObject: "hello.service",
 					Parent:     "hello",
-					Kind:       components.ResourceTypeService,
+					Kind:       components.ResourceTypeUnit,
 				},
 			},
 			expected: func(t *testing.T, hm *mocks.MockHostManager) {
@@ -127,7 +127,7 @@ func TestExecute_Services(t *testing.T) {
 					Path:       "hello.service",
 					HostObject: "hello.service",
 					Parent:     "hello",
-					Kind:       components.ResourceTypeService,
+					Kind:       components.ResourceTypeUnit,
 				},
 			},
 			expected: func(t *testing.T, hm *mocks.MockHostManager) {
@@ -143,7 +143,7 @@ func TestExecute_Services(t *testing.T) {
 					Path:       "hello.service",
 					HostObject: "hello.service",
 					Parent:     "hello",
-					Kind:       components.ResourceTypeService,
+					Kind:       components.ResourceTypeUnit,
 				},
 			},
 			expected: func(t *testing.T, hm *mocks.MockHostManager) {
@@ -159,7 +159,7 @@ func TestExecute_Services(t *testing.T) {
 					Path:       "hello.service",
 					HostObject: "hello.service",
 					Parent:     "hello",
-					Kind:       components.ResourceTypeService,
+					Kind:       components.ResourceTypeUnit,
 				},
 			},
 			expected: func(t *testing.T, hm *mocks.MockHostManager) {

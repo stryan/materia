@@ -140,7 +140,7 @@ var handlerList = map[components.ResourceType]map[actions.ActionType]actionHandl
 	components.ResourceTypeHost: {
 		actions.ActionReload: serviceAction,
 	},
-	components.ResourceTypeService: {
+	components.ResourceTypeUnit: {
 		actions.ActionInstall: installOrUpdateUnit,
 		actions.ActionUpdate:  installOrUpdateUnit,
 		actions.ActionRemove:  removeUnit,

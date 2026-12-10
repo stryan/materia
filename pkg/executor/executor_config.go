@@ -10,6 +10,7 @@ import (
 
 type ExecutorConfig struct {
 	CleanupComponents bool `koanf:"cleanup_components"`
+	Provenance        bool `koanf:"provenance"`
 	Verbose           bool `koanf:"verbose"`
 	// Overrides
 	MateriaDir string `koanf:"materia_dir"`
@@ -42,6 +43,7 @@ func DefaultExecutorConfig(user *user.User) (ExecutorConfig, error) {
 	}
 	return ExecutorConfig{
 		CleanupComponents: false,
+		Provenance:        true,
 		Verbose:           false,
 		MateriaDir:        dirs.Data,
 		QuadletDir:        dirs.Quadlets,

@@ -54,7 +54,7 @@ func modifyService(ctx context.Context, sm ServiceManager, command actions.Actio
 		return err
 	}
 	res := command.Target
-	if !res.IsQuadlet() && (res.Kind != components.ResourceTypeService && res.Kind != components.ResourceTypeHost) {
+	if !res.IsQuadlet() && (res.Kind != components.ResourceTypeUnit && res.Kind != components.ResourceTypeHost) {
 		return fmt.Errorf("tried to modify resource %v as a service", res)
 	}
 	if command.Metadata != nil && command.Metadata.ServiceTimeout != nil {
@@ -88,7 +88,7 @@ func waitService(ctx context.Context, sm ServiceManager, command actions.Action,
 		return nil
 	}
 	res := command.Target
-	if !res.IsQuadlet() && (res.Kind != components.ResourceTypeService && res.Kind != components.ResourceTypeHost) {
+	if !res.IsQuadlet() && (res.Kind != components.ResourceTypeUnit && res.Kind != components.ResourceTypeHost) {
 		return fmt.Errorf("tried to wait on resource %v as a service", res)
 	}
 

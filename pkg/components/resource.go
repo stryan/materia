@@ -55,7 +55,7 @@ const (
 	ResourceTypeScript
 	ResourceTypeDirectory
 
-	ResourceTypeService
+	ResourceTypeUnit
 	ResourceTypePodmanSecret
 )
 
@@ -150,7 +150,7 @@ func (r Resource) Service() string {
 		return strings.TrimSuffix(name, ".build") + "-build.service"
 	case ResourceTypeImage:
 		return strings.TrimSuffix(name, ".image") + "-image.service"
-	case ResourceTypeService:
+	case ResourceTypeUnit:
 		return r.Path
 	default:
 		return ""
@@ -333,7 +333,7 @@ func GetResourcesFromQuadletsFile(parent, quadletData string) ([]Resource, error
 		}
 		if res.Kind == ResourceTypeUnknown {
 			// it's a valid systemd unit file but not a quadlet, treat it as a service
-			res.Kind = ResourceTypeService
+			res.Kind = ResourceTypeUnit
 		}
 		res.Content = content
 		res.Parent = parent
@@ -363,7 +363,7 @@ func (t ResourceType) IsQuadlet() bool {
 
 func (t ResourceType) IsFile() bool {
 	switch t {
-	case ResourceTypeContainer, ResourceTypeFile, ResourceTypeKube, ResourceTypeManifest, ResourceTypeNetwork, ResourceTypePod, ResourceTypeImage, ResourceTypeBuild, ResourceTypeScript, ResourceTypeVolume, ResourceTypeService:
+	case ResourceTypeContainer, ResourceTypeFile, ResourceTypeKube, ResourceTypeManifest, ResourceTypeNetwork, ResourceTypePod, ResourceTypeImage, ResourceTypeBuild, ResourceTypeScript, ResourceTypeVolume, ResourceTypeUnit:
 		return true
 	default:
 		return false

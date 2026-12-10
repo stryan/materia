@@ -1,11 +1,15 @@
 package hostman
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"path/filepath"
 
 	"charm.land/log/v2"
+	"go.podman.io/podman/v6/pkg/systemd/parser"
+	"primamateria.systems/materia/pkg/components"
 	"primamateria.systems/materia/pkg/containers"
 	"primamateria.systems/materia/pkg/containers/native"
 	"primamateria.systems/materia/pkg/repository"
@@ -103,12 +107,78 @@ func (h *HostManager) InstallUnit(ctx context.Context, path string, data []byte)
 	return h.Units.Install(ctx, path, data)
 }
 
+func (h *HostManager) InstallCombinedUnit(ctx context.Context, res components.Resource, data []byte) error {
+	if res.Kind != components.ResourceTypeUnit {
+		return errors.New("not a systemd unit")
+	}
+
+	dropInName := fmt.Sprintf("%v.d/", res.Path)
+	err := h.Units.Install(ctx, dropInName, []byte{})
+	if err != nil {
+		return fmt.Errorf("unable to create %v drop-in dir: %w", res.Path, err)
+	}
+
+	unitfile := parser.NewUnitFile()
+	unitfile.Add("X-Materia", "Component", res.Parent)
+	buf := bytes.NewBuffer([]byte{})
+	err = unitfile.Write(buf)
+	if err != nil {
+		return err
+	}
+
+	err = h.Units.Install(ctx, filepath.Join(dropInName, components.ProvenanceDropin), buf.Bytes())
+	if err != nil {
+		return fmt.Errorf("unable to create %v drop-in dir: %w", res.Path, err)
+	}
+
+	err = h.Units.Install(ctx, res.Path, data)
+	if err != nil {
+		return fmt.Errorf("unable to install unit: %w", err)
+	}
+
+	return nil
+}
+
 func (h *HostManager) RemoveScript(ctx context.Context, path string) error {
 	return h.Scripts.Remove(ctx, path)
 }
 
 func (h *HostManager) RemoveUnit(ctx context.Context, path string) error {
 	return h.Units.Remove(ctx, path)
+}
+
+func (h *HostManager) RemoveCombinedUnit(ctx context.Context, res components.Resource) error {
+	if res.Kind != components.ResourceTypeUnit {
+		return errors.New("not a systemd unit")
+	}
+
+	err := h.Units.Remove(ctx, res.Path)
+	if err != nil {
+		return fmt.Errorf("unable to remove unit: %w", err)
+	}
+
+	dropInName := fmt.Sprintf("%v.d/", res.Path)
+	accountedFor, err := h.Units.Exists(ctx, dropInName)
+	if err != nil {
+		return err
+	}
+	if accountedFor {
+		err = h.Units.Remove(ctx, filepath.Join(dropInName, components.ProvenanceDropin))
+		if err != nil {
+			return fmt.Errorf("unable to remove %v drop-in dir: %w", res.Path, err)
+		}
+		leftovers, err := h.Units.List(ctx, dropInName, "")
+		if err != nil {
+			return err
+		}
+		if len(leftovers) == 0 {
+			err = h.Units.Remove(ctx, dropInName)
+			if err != nil {
+				return fmt.Errorf("unable to remove supposedly empty %v drop-in dir: %w", dropInName, err)
+			}
+		}
+	}
+	return nil
 }
 
 func (h *HostManager) Close() error {

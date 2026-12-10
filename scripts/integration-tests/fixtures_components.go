@@ -371,6 +371,40 @@ var helloWithScripts = TestComponent{
 	},
 }
 
+var helloUnits = TestComponent{
+	Name: "hello",
+	Files: []TestFile{
+		{
+			Path:    "hello.container",
+			Content: "[Container]\nImage=docker.io/busybox:stable\n",
+		},
+		{
+			Path:    "hello.service",
+			Content: "[Unit]\nDescription=Hello\n\n[Service]\nType=oneshot\nExecStart=echo hello",
+		},
+		{
+			Path: "MANIFEST.toml",
+		},
+	},
+	Output: []TestFile{
+		{
+			Path:    "/etc/containers/systemd/hello/hello.container",
+			Content: "[Container]\nImage=docker.io/busybox:stable\n",
+		},
+		{
+			Path:    "/etc/systemd/system/hello.service",
+			Content: "[Unit]\nDescription=Hello\n\n[Service]\nType=oneshot\nExecStart=echo hello",
+		},
+		{
+			Path:    "/etc/systemd/system/hello.service.d/00-materia-provenance.conf",
+			Content: "[X-Materia]\nComponent=hello",
+		},
+		{
+			Path: "/var/lib/materia/components/hello/MANIFEST.toml",
+		},
+	},
+}
+
 var helloBuild = func() TestComponent {
 	files := []TestFile{
 		{

@@ -166,7 +166,7 @@ func (r *HostComponentRepository) GetComponent(name string) (*components.Compone
 			if err != nil {
 				return err
 			}
-			if fullPath == "." || fullPath == ".materia_managed" || atomic.TmpFileRegex.MatchString(d.Name()) {
+			if fullPath == "." || fullPath == components.ManagedFile || atomic.TmpFileRegex.MatchString(d.Name()) {
 				return nil
 			}
 
@@ -238,7 +238,7 @@ func (r *HostComponentRepository) ListResources(c *components.Component) ([]comp
 			if err != nil {
 				return err
 			}
-			if p == "." || p == ".materia_managed" || atomic.TmpFileRegex.MatchString(d.Name()) {
+			if p == "." || p == components.ManagedFile || atomic.TmpFileRegex.MatchString(d.Name()) {
 				return nil
 			}
 			newRes, err := addFunc(p)
@@ -283,7 +283,7 @@ func (r *HostComponentRepository) ListComponentNames() ([]string, error) {
 		return nil, err
 	}
 	for _, qe := range qentries {
-		mm := filepath.Join(r.quadletPrefix, qe.Name(), ".materia_managed")
+		mm := filepath.Join(r.quadletPrefix, qe.Name(), components.ManagedFile)
 		if _, err := os.Stat(mm); err == nil {
 			entries = append(entries, qe)
 		}
@@ -331,7 +331,7 @@ func (r *HostComponentRepository) InstallComponent(c string) (err error) {
 		}
 	}()
 
-	if err := qroot.WriteFile(filepath.Join(c, ".materia_managed"), nil, 0o644); err != nil {
+	if err := qroot.WriteFile(filepath.Join(c, components.ManagedFile), nil, 0o644); err != nil {
 		return fmt.Errorf("error installing component %v: %w", c, err)
 	}
 	return nil
@@ -369,7 +369,7 @@ func (r *HostComponentRepository) UpdateComponent(c string) error {
 		}
 	}()
 
-	if err := qroot.WriteFile(filepath.Join(c, ".materia_managed"), nil, 0o644); err != nil {
+	if err := qroot.WriteFile(filepath.Join(c, components.ManagedFile), nil, 0o644); err != nil {
 		return fmt.Errorf("error updating component %v: %w", c, err)
 	}
 
@@ -442,7 +442,7 @@ func (r *HostComponentRepository) RemoveComponent(c string) error {
 	if err != nil {
 		return err
 	}
-	err = qpath.Remove(".materia_managed")
+	err = qpath.Remove(components.ManagedFile)
 	if err != nil {
 		return err
 	}
@@ -622,7 +622,7 @@ func (r *HostComponentRepository) cleanQuadlets() error {
 		if !e.IsDir() {
 			continue
 		}
-		_, err := root.Stat(filepath.Join(e.Name(), ".materia_managed"))
+		_, err := root.Stat(filepath.Join(e.Name(), components.ManagedFile))
 		if err != nil {
 			if !errors.Is(err, fs.ErrNotExist) {
 				errs = append(errs, err)

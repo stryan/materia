@@ -25,8 +25,8 @@ func Test_InstallComponent(t *testing.T) {
 	require.NoError(t, err)
 	fix := newHostFixture(t)
 	require.NoError(t, fix.repo.InstallComponent("test"))
-	require.True(t, fileExists(t, fix.Quad("test", ".materia_managed")))
-	require.True(t, contentIs(t, fix.Quad("test", ".materia_managed"), ""))
+	require.True(t, fileExists(t, fix.Quad("test", components.ManagedFile)))
+	require.True(t, contentIs(t, fix.Quad("test", components.ManagedFile), ""))
 }
 
 func Test_GetComponent(t *testing.T) {

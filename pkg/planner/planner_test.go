@@ -1182,7 +1182,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 				Resources: newResSet(components.Resource{
 					Path:   "test.service",
 					Parent: "foo",
-					Kind:   components.ResourceTypeService,
+					Kind:   components.ResourceTypeUnit,
 				}),
 				ServiceManifests: newServManSet(),
 			},
@@ -1192,7 +1192,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 				Resources: newResSet(components.Resource{
 					Path:   "test.service",
 					Parent: "foo",
-					Kind:   components.ResourceTypeService,
+					Kind:   components.ResourceTypeUnit,
 				}),
 				ServiceManifests: newServManSet(manifests.ServiceManifest{Service: "test.service"}),
 			},
@@ -1202,7 +1202,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 					Target: components.Resource{
 						Path:   "test.service",
 						Parent: "foo",
-						Kind:   components.ResourceTypeService,
+						Kind:   components.ResourceTypeUnit,
 					},
 				},
 			},
@@ -1221,7 +1221,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 				Resources: newResSet(components.Resource{
 					Path:   "test.service",
 					Parent: "foo",
-					Kind:   components.ResourceTypeService,
+					Kind:   components.ResourceTypeUnit,
 				}),
 				ServiceManifests: newServManSet(manifests.ServiceManifest{Service: "test.service"}),
 			},
@@ -1231,7 +1231,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 				Resources: newResSet(components.Resource{
 					Path:   "test.service",
 					Parent: "foo",
-					Kind:   components.ResourceTypeService,
+					Kind:   components.ResourceTypeUnit,
 				}),
 
 				ServiceManifests: newServManSet(),
@@ -1242,7 +1242,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 					Target: components.Resource{
 						Path:   "test.service",
 						Parent: "foo",
-						Kind:   components.ResourceTypeService,
+						Kind:   components.ResourceTypeUnit,
 					},
 				},
 			},
@@ -1261,7 +1261,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 				Resources: newResSet(components.Resource{
 					Path:   "test.service",
 					Parent: "foo",
-					Kind:   components.ResourceTypeService,
+					Kind:   components.ResourceTypeUnit,
 				}),
 				ServiceManifests: newServManSet(manifests.ServiceManifest{Service: "test.service"}),
 			},
@@ -1271,7 +1271,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 				Resources: newResSet(components.Resource{
 					Path:   "test.service",
 					Parent: "foo",
-					Kind:   components.ResourceTypeService,
+					Kind:   components.ResourceTypeUnit,
 				}),
 				ServiceManifests: newServManSet(manifests.ServiceManifest{Service: "test.service"}),
 			},
@@ -1281,7 +1281,7 @@ func Test_GenerateServiceActions(t *testing.T) {
 					Target: components.Resource{
 						Path:   "test.service",
 						Parent: "foo",
-						Kind:   components.ResourceTypeService,
+						Kind:   components.ResourceTypeUnit,
 					},
 				},
 			},
@@ -1482,7 +1482,7 @@ func Test_processTriggeredUpdates(t *testing.T) {
 						Todo: actions.ActionRestart,
 						Target: components.Resource{
 							Path: "hello.service",
-							Kind: components.ResourceTypeService,
+							Kind: components.ResourceTypeUnit,
 						},
 					},
 				},
