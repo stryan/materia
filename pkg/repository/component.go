@@ -274,7 +274,7 @@ func (r *HostComponentRepository) ListResources(c *components.Component) ([]comp
 
 func (r *HostComponentRepository) ListComponentNames() ([]string, error) {
 	var compPaths []string
-	dentries, err := os.ReadDir(r.dataPrefix)
+	entries, err := os.ReadDir(r.dataPrefix)
 	if err != nil {
 		return nil, err
 	}
@@ -282,7 +282,13 @@ func (r *HostComponentRepository) ListComponentNames() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	for _, v := range append(dentries, qentries...) {
+	for _, qe := range qentries {
+		mm := filepath.Join(r.quadletPrefix, qe.Name(), ".materia_managed")
+		if _, err := os.Stat(mm); err == nil {
+			entries = append(entries, qe)
+		}
+	}
+	for _, v := range entries {
 		if v.IsDir() {
 			compPaths = append(compPaths, v.Name())
 		}
@@ -331,7 +337,6 @@ func (r *HostComponentRepository) InstallComponent(c string) (err error) {
 	return nil
 }
 
-// This function is currently vestigial, but most likely we will need to update component metadata somehow so I'm leaving it in
 func (r *HostComponentRepository) UpdateComponent(c string) error {
 	if c == "" {
 		return errors.New("invalid component")

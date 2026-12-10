@@ -3,7 +3,6 @@ package loader
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"primamateria.systems/materia/pkg/components"
 )
@@ -13,12 +12,10 @@ type ComponentInitStage struct {
 }
 
 func (s *ComponentInitStage) Process(ctx context.Context, comp *components.Component) error {
-	fmt.Fprintf(os.Stderr, "FBLTHP[117]: resource.go:15: comp.InstanceName=%+v\n", comp.InstanceName())
 	newcomp, err := s.manager.GetComponent(comp.InstanceName())
 	if err != nil {
 		return fmt.Errorf("can't load component: %w", err)
 	}
-	fmt.Fprintf(os.Stderr, "FBLTHP[118]: resource.go:21: newcomp=%#v\n", newcomp)
 	*comp = *newcomp
 	return nil
 }
