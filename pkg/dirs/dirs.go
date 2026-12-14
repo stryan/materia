@@ -18,7 +18,7 @@ var (
 	DefaultSourceDir = filepath.Join(DefaultDataDir, "source")
 	DefaultRemoteDir = filepath.Join(DefaultDataDir, "remote")
 	DefaultOutputDir = filepath.Join(DefaultDataDir, "output")
-	DefaultRunPath   = "/run/materia/"
+	DefaultRunPath   = "/run/materia"
 )
 
 type MateriaDirs struct {

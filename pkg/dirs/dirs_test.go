@@ -16,6 +16,7 @@ func Test_DefaultMateriaDirs(t *testing.T) {
 		Source:   "/var/lib/materia/source",
 		Remote:   "/var/lib/materia/remote",
 		Output:   "/var/lib/materia/output",
+		Run:      "/run/materia",
 	}
 	rootless := MateriaDirs{
 		Data:     "/xdg/data/materia",
@@ -25,6 +26,7 @@ func Test_DefaultMateriaDirs(t *testing.T) {
 		Source:   "/xdg/data/materia/source",
 		Remote:   "/xdg/data/materia/remote",
 		Output:   "/xdg/data/materia/output",
+		Run:      "/run/user/1000/materia",
 	}
 	normal := &user.User{Uid: "1000", HomeDir: "/home/ivy"}
 
