@@ -35,9 +35,9 @@ const _ResourceType_name = "UnknownComponentHostContainerVolumePodNetworkKubeBui
 var _ResourceType_index = [...]uint8{0, 7, 16, 20, 29, 35, 38, 45, 49, 54, 59, 66, 74, 83, 89, 93, 101, 107, 116, 120, 132}
 
 func (i ResourceType) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_ResourceType_index)-1 {
+	if i < 0 || i > 19 {
 		return "ResourceType(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := uint64(i) - 0
 	return _ResourceType_name[_ResourceType_index[idx]:_ResourceType_index[idx+1]]
 }

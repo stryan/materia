@@ -43,7 +43,7 @@ func RunExecute(ctx context.Context, m *materia.Materia, aplan *plan.Plan) (*pla
 			log.Warnf("unable to save metrics: %v", merr)
 		}
 	}()
-	if rErr, ok := errors.AsType[*materia.ErrNeedRollbackType](err); ok {
+	if rErr, ok := errors.AsType[*materia.NeedRollbackTypeError](err); ok {
 		rolledBack = true
 		// Need to run rollback
 		err := m.Notifier.Notify(ctx, notify.NotifyRollback, fmt.Sprintf("Rollback initiated; Reason: %v", rErr))

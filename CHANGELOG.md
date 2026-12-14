@@ -24,9 +24,10 @@ Best effort list of major changes and bugfixes
 - feat: `executor.provenance` config option (default true) to mark when resources are installed by materia outside of materia controlled directories
     - currently adds a drop-in when a systemd unit is installed to add metadata to the unit (what component installed it)
 - deprecated: removed `podman_command` setting and associated features
+- docs: big cleanup
+- chore: add `errortype` linting
 - bugfix: improve dbus based locking
 - bugfix: fix reading from source subpath failing if subpath isn't already created
-- docs: big cleanup
 - bugfix/rework: component overrides and extensions work as described
 - bugfix: services no longer tracked only get removed if they're running
 

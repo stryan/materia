@@ -13,12 +13,12 @@ import (
 	"primamateria.systems/materia/pkg/services"
 )
 
-type ErrFinalStateUnhealthy struct {
+type FinalStateUnhealthyError struct {
 	Expected services.ServicesSlice
 	Actual   services.ServicesSlice
 }
 
-func (e *ErrFinalStateUnhealthy) Error() string {
+func (e *FinalStateUnhealthyError) Error() string {
 	return fmt.Sprintf("Execute in unhealthy state: Expected %v, Actual%v", e.Expected, e.Actual)
 }
 
@@ -152,7 +152,7 @@ func (e *Executor) Execute(ctx context.Context, plan *plan.Plan) (int, error) {
 	}
 	servWG.Wait()
 	if finalState.badState {
-		return steps, &ErrFinalStateUnhealthy{
+		return steps, &FinalStateUnhealthyError{
 			Expected: expectedServices,
 			Actual:   finalState.finalServices,
 		}

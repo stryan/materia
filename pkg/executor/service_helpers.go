@@ -11,12 +11,12 @@ import (
 	"primamateria.systems/materia/pkg/services"
 )
 
-type ErrServiceUnhealthy struct {
+type ServiceUnhealthyError struct {
 	name string
 	err  error
 }
 
-func (e *ErrServiceUnhealthy) Error() string {
+func (e *ServiceUnhealthyError) Error() string {
 	return fmt.Sprintf("service %v unhealthy: %v", e.name, e.err)
 }
 
@@ -72,7 +72,7 @@ func modifyService(ctx context.Context, sm ServiceManager, command actions.Actio
 	err = sm.ApplyService(ctx, res.Service(), cmd, timeout)
 	if err != nil {
 		if errors.Is(err, services.ErrStateChangeFailed) {
-			return &ErrServiceUnhealthy{res.Service(), err}
+			return &ServiceUnhealthyError{res.Service(), err}
 		}
 		return err
 	}
@@ -104,7 +104,7 @@ func waitService(ctx context.Context, sm ServiceManager, command actions.Action,
 	err := sm.WaitUntilState(ctx, res.Service(), services.NewServiceState(endState), timeout)
 	if err != nil {
 		if errors.Is(err, services.ErrStateChangeFailed) {
-			return &ErrServiceUnhealthy{res.Service(), err}
+			return &ServiceUnhealthyError{res.Service(), err}
 		}
 		return err
 	}

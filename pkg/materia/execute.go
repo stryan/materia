@@ -13,11 +13,11 @@ import (
 
 var ErrNeedRollback = errors.New("need rollback")
 
-type ErrNeedRollbackType struct {
+type NeedRollbackTypeError struct {
 	Reason error
 }
 
-func (e *ErrNeedRollbackType) Error() string {
+func (e *NeedRollbackTypeError) Error() string {
 	return fmt.Sprintf("need rollback: %v", e.Reason)
 }
 
@@ -50,11 +50,11 @@ func (m *Materia) Execute(ctx context.Context, aplan *plan.Plan) (ExecutionRepor
 	}
 
 	var rollbackErr error
-	if aErr, ok := errors.AsType[*executor.ErrServiceUnhealthy](err); ok {
-		rollbackErr = &ErrNeedRollbackType{aErr}
+	if aErr, ok := errors.AsType[*executor.ServiceUnhealthyError](err); ok {
+		rollbackErr = &NeedRollbackTypeError{aErr}
 	}
-	if aErr, ok := errors.AsType[*executor.ErrFinalStateUnhealthy](err); ok {
-		rollbackErr = &ErrNeedRollbackType{aErr}
+	if aErr, ok := errors.AsType[*executor.FinalStateUnhealthyError](err); ok {
+		rollbackErr = &NeedRollbackTypeError{aErr}
 	}
 	if m.Rollback && rollbackErr != nil {
 		report.Error = rollbackErr

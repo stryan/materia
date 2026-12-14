@@ -65,6 +65,28 @@ checksum_source = "mise-versions"
 url = "https://github.com/LINBIT/virter/releases/download/v1.5.1/virter-linux-amd64"
 url_api = "https://api.github.com/repos/LINBIT/virter/releases/assets/787873174"
 
+[[tools."github:fillmore-labs/errortype"]]
+version = "0.0.13"
+backend = "github:fillmore-labs/errortype"
+specifiers = ["latest"]
+
+[tools."github:fillmore-labs/errortype"."platforms.linux-arm64"]
+checksum = "sha256:461b9c2f296196e9c885de361b1ddbdead3b8d4122b98075ec5fe8116e38c834"
+checksum_source = "mise-versions"
+url = "https://github.com/fillmore-labs/errortype/releases/download/v0.0.13/errortype_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fillmore-labs/errortype/releases/assets/860938290"
+
+[tools."github:fillmore-labs/errortype"."platforms.linux-x64"]
+checksum = "sha256:76bfbb85247be5e24a6394183aa7eb2711cb84e83dfa90c0f297fdc57867a86c"
+url = "https://github.com/fillmore-labs/errortype/releases/download/v0.0.13/errortype_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fillmore-labs/errortype/releases/assets/860938289"
+
+[tools."github:fillmore-labs/errortype"."platforms.linux-x64-musl"]
+checksum = "sha256:76bfbb85247be5e24a6394183aa7eb2711cb84e83dfa90c0f297fdc57867a86c"
+checksum_source = "mise-versions"
+url = "https://github.com/fillmore-labs/errortype/releases/download/v0.0.13/errortype_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fillmore-labs/errortype/releases/assets/860938289"
+
 [[tools.go]]
 version = "1.27.3"
 backend = "core:go"
@@ -88,12 +110,12 @@ backend = "go:github.com/varlink/go/cmd/varlink-go-interface-generator"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/tools/cmd/stringer"]]
-version = "0.52.0"
+version = "0.54.0"
 backend = "go:golang.org/x/tools/cmd/stringer"
 specifiers = ["latest"]
 
 [[tools."go:golang.org/x/vuln/cmd/govulncheck"]]
-version = "1.10.0"
+version = "1.11.0"
 backend = "go:golang.org/x/vuln/cmd/govulncheck"
 specifiers = ["latest"]
 

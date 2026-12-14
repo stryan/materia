@@ -6,6 +6,7 @@ golangci-lint = "2.15.0"
 gotestsum = "latest"
 mockery = "3.8.1"
 sops = "latest"
+"github:fillmore-labs/errortype" = "latest"
 
 [settings]
 experimental = true
@@ -48,7 +49,10 @@ run = "golangci-lint fmt ./cmd/... ./internal/... ./pkg/..."
 depends = ["generate"]
 sources = ["**/*.go", "go.mod", "go.sum"]
 outputs = { auto = true }
-run = "golangci-lint run ./cmd/... ./internal/... ./pkg/..."
+run = '''
+	errortype -recommended ./cmd/... ./internal/... ./pkg/...
+	golangci-lint run ./cmd/... ./internal/... ./pkg/...
+'''
 
 [tasks.test]
 depends = ["lint"]

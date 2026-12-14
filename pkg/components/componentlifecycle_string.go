@@ -25,9 +25,9 @@ const _ComponentLifecycle_name = "UnknownStaleFreshOKMayNeedUpdateNeedUpdateNeed
 var _ComponentLifecycle_index = [...]uint8{0, 7, 12, 17, 19, 32, 42, 53, 60, 67, 71}
 
 func (i ComponentLifecycle) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_ComponentLifecycle_index)-1 {
+	if i < 0 || i > 9 {
 		return "ComponentLifecycle(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _ComponentLifecycle_name[_ComponentLifecycle_index[idx]:_ComponentLifecycle_index[idx+1]]
 }
