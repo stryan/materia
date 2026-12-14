@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os/user"
 
+	"charm.land/log/v2"
 	"github.com/knadh/koanf/v2"
 	"primamateria.systems/materia/pkg/attributes/age"
 	fileattrs "primamateria.systems/materia/pkg/attributes/file"
@@ -35,6 +36,7 @@ type MateriaConfig struct {
 	SourceSubpath    string                      `toml:"source_subpath"`
 	Lock             string                      `toml:"lock"`
 	LockTimeout      int                         `toml:"lock_timeout"`
+	LockConfig       LockConfig                  `toml:"lock"`
 	AppMode          bool                        `toml:"appmode"`
 	Rootless         bool                        `toml:"rootless"`
 	Attributes       string                      `toml:"attributes"`
@@ -73,9 +75,26 @@ func NewConfig(k *koanf.Koanf) (*MateriaConfig, error) {
 
 	c.NoSync = k.Bool("nosync")
 	c.SourceSubpath = k.String("source_subpath")
-	c.Lock = k.String("lock")
-	c.LockTimeout = k.Int("lock_timeout")
 	c.AppMode = k.Bool("appmode")
+
+	lc := LockConfig{}
+	lockVal := k.Get("lock")
+	switch lockVal.(type) {
+	case string:
+		// 0.8 format
+		log.Warn("lock and lock_timeout are deprecated,use lock table")
+		lc.Type = k.String("lock")
+		lc.Timeout = k.Int("lock_timeout")
+	case map[string]any:
+		// 0.9 struct format
+		if err := k.Unmarshal("lock", &lc); err != nil {
+			return nil, fmt.Errorf("invalid lock config: %w", err)
+		}
+	case nil:
+		// fallback to settings in default config
+	default:
+		return nil, fmt.Errorf("invalid lock config type: %v", lockVal)
+	}
 
 	c.Attributes = k.String("attributes")
 	if k.Exists("age") || c.Attributes == "age" {
@@ -143,16 +162,20 @@ func DefaultConfig() (*MateriaConfig, error) {
 	}
 
 	c := &MateriaConfig{
-		Debug:            false,
-		MateriaDir:       mdirs.Data,
-		QuadletDir:       mdirs.Quadlets,
-		ServiceDir:       mdirs.Services,
-		ScriptsDir:       mdirs.Scripts,
-		SourceDir:        mdirs.Source,
-		OutputDir:        mdirs.Output,
-		RemoteDir:        mdirs.Remote,
-		NoSync:           false,
-		Lock:             "",
+		Debug:      false,
+		MateriaDir: mdirs.Data,
+		QuadletDir: mdirs.Quadlets,
+		ServiceDir: mdirs.Services,
+		ScriptsDir: mdirs.Scripts,
+		SourceDir:  mdirs.Source,
+		OutputDir:  mdirs.Output,
+		RemoteDir:  mdirs.Remote,
+		NoSync:     false,
+		LockConfig: LockConfig{
+			Type:    "file",
+			Timeout: 0,
+			LockDir: mdirs.Run,
+		},
 		AppMode:          false,
 		Rootless:         false,
 		Attributes:       "",
@@ -234,11 +257,7 @@ func (c *MateriaConfig) String() string {
 	result += fmt.Sprintf("Debug mode: %v\n", c.Debug)
 	result += fmt.Sprintf("Use STDOUT: %v\n", c.UseStdout)
 	result += fmt.Sprintf("Sync Source: %v\n", !c.NoSync)
-	if c.Lock != "" {
-		result += fmt.Sprintf("Lock mode: %v\n", c.Lock)
-	} else {
-		result += "Lock mode: None\n"
-	}
+	result += fmt.Sprintf("Lock config: %v\n", c.LockConfig)
 	result += c.RollbackConfig.String()
 	result += fmt.Sprintf("Rootless mode: %v\n", c.Rootless)
 	result += "\nSource Config: \n"

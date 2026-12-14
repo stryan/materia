@@ -16,9 +16,12 @@ Best effort list of major changes and bugfixes
 
 ## Upcoming
 - feat: redacted source config now prints as part of `materia config`
-- feat/change: fixed file based locking, enable file based locking by default
+- feat: fixed file based locking, enable file based locking by default, better lock config.
+    - `lock.type` = `file|dbus|none`: lock type to use. If left blank, defaults to file
+    - `lock.timeout`: setting to determine in seconds how long to wait when attempted to grab shared materia lock. Defaults to `0` (indefinitely).
+    - `lock.lock_dir`: Where to store file based locks. Defaults to run directory (`/run/materia` for root, `/run/user/uid/materia` for rootless)
     - This is only relevant if you're running multiple materia/materia-related instances as the same user
-- feat: `lock_timeout` setting to determine in seconds how long to wait when attempted to grab shared materia lock
+    - `pkg/dirs` has been updated to return the `Run` directory, which is now consumed by socket pathing as well.
 - feat/chore: update built-in `age` dependency to support PQC
 - feat: materia now attempts to recover from a full data directory (`/var/lib/materia`) deletion
 - feat: `executor.provenance` config option (default true) to mark when resources are installed by materia outside of materia controlled directories

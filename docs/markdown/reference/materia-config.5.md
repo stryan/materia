@@ -114,17 +114,21 @@ Generate `.app` files when installing quadlets to keep them compatible with Podm
 
 Soft-Deprecated: Podman 6 no longer uses `.app` files so this feature will not be updated
 
-#### `MATERIA_LOCK`/**lock**
+#### `MATERIA_LOCK__TYPE`/**lock.type**
 
-Enable locking to prevent multiple Materia or Materia related processes from interfering with each other.
+The type of lock Materia uses to prevent multiple Materia-related processes from interfering with each other.
 
-Valid options are `file` or `dbus`. Dbus based locking may require a dbus policy to be installed.
+Valid options are `file`,`dbus`, or `none`. Dbus based locking may require a dbus policy to be installed.
 
-Defaults to `file` (located at `MATERIA_DIR/lockfile`)
+Defaults to `file` (located at `/run/materia/lockfile`)
 
-#### `MATERIA_LOCK_TIMEOUT`/**lock_timeout**
+#### `MATERIA_LOCK__TIMEOUT`/**lock.timeout**
 
 How long in seconds to wait when attempting to acquire the materia lock. Defaults to `0` (indefinitely).
+
+#### `MATERIA_LOCK__LOCK_DIR`/**lock.lock_dir**
+
+Alternate location to store lock files instead of the `/run` directory.
 
 #### `MATERIA_ROLLBACK__KIND`/**rollback.kind**
 

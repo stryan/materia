@@ -5,6 +5,8 @@ import (
 	"os"
 	"os/user"
 	"path/filepath"
+
+	"primamateria.systems/materia/pkg/dirs"
 )
 
 func SocketPath() (string, error) {
@@ -12,13 +14,11 @@ func SocketPath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	uid := currentUser.Uid
-	socketDir := ""
-	if uid != "0" {
-		socketDir = filepath.Join("/run/user", uid, "materia")
-	} else {
-		socketDir = filepath.Join("/run/materia")
+	mdirs, err := dirs.DefaultMateriaDirs(currentUser)
+	if err != nil {
+		return "", err
 	}
+	socketDir := mdirs.Run
 	err = os.MkdirAll(socketDir, 0o700)
 	if err != nil {
 		return "", err

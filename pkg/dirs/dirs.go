@@ -1,6 +1,7 @@
 package dirs
 
 import (
+	"cmp"
 	"os"
 	"os/user"
 	"path/filepath"
@@ -17,6 +18,7 @@ var (
 	DefaultSourceDir = filepath.Join(DefaultDataDir, "source")
 	DefaultRemoteDir = filepath.Join(DefaultDataDir, "remote")
 	DefaultOutputDir = filepath.Join(DefaultDataDir, "output")
+	DefaultRunPath   = "/run/materia/"
 )
 
 type MateriaDirs struct {
@@ -27,6 +29,7 @@ type MateriaDirs struct {
 	Source   string
 	Remote   string
 	Output   string
+	Run      string
 }
 
 func DefaultMateriaDirs(u *user.User) (MateriaDirs, error) {
@@ -38,6 +41,7 @@ func DefaultMateriaDirs(u *user.User) (MateriaDirs, error) {
 	sourcePath := DefaultSourceDir
 	outputPath := DefaultOutputDir
 	remotePath := DefaultRemoteDir
+	runPath := DefaultRunPath
 	if u != nil && u.Uid != "0" {
 		home := u.HomeDir
 		conf := os.Getenv("XDG_CONFIG_HOME")
@@ -59,6 +63,7 @@ func DefaultMateriaDirs(u *user.User) (MateriaDirs, error) {
 		sourcePath = filepath.Join(dataPath, "source")
 		outputPath = filepath.Join(dataPath, "output")
 		remotePath = filepath.Join(dataPath, "remote")
+		runPath = filepath.Join(cmp.Or(os.Getenv("XDG_RUNTIME_DIR"), filepath.Join("/run/user", u.Uid)), "materia")
 	}
 
 	return MateriaDirs{
@@ -69,5 +74,6 @@ func DefaultMateriaDirs(u *user.User) (MateriaDirs, error) {
 		Source:   sourcePath,
 		Remote:   remotePath,
 		Output:   outputPath,
+		Run:      runPath,
 	}, nil
 }
