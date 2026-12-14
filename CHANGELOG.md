@@ -28,6 +28,7 @@ Best effort list of major changes and bugfixes
 - bugfix: fix reading from source subpath failing if subpath isn't already created
 - docs: big cleanup
 - bugfix/rework: component overrides and extensions work as described
+- bugfix: services no longer tracked only get removed if they're running
 
 ## 0.8.3
 - release: release source tarballs now include correct version information

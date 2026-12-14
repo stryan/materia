@@ -370,7 +370,11 @@ func generateUpdatedComponentResources(ctx context.Context, mgr HostStateManager
 			Target:      sourceRes,
 			DiffContent: diffs,
 		}
+		if hasDiffs {
+			log.Debug("updating resource content", "resource", sourceRes, "diff", diffs)
+		}
 		if modeChange {
+			log.Debug("updating resource mode", "resource", hostResource.Path, "mode", hostResource.Mode)
 			act = act.With(actions.WithPreviousMode(hostResource.Mode))
 		}
 		diffActions = append(diffActions, act)
@@ -888,7 +892,11 @@ func GenerateServiceActions(ctx context.Context, mgr HostStateManager, source, h
 				continue
 			}
 		}
-		live, err := hostServices.Get(v.Name)
+		hostServiceCfg, err := hostServices.Get(v.Name)
+		if err != nil {
+			return nil, err
+		}
+		liveHost, err := mgr.GetService(ctx, hostServiceCfg.Name)
 		if errors.Is(err, services.ErrServiceNotFound) {
 			// untracked service no longer exists, nothing to do
 			continue
@@ -896,7 +904,7 @@ func GenerateServiceActions(ctx context.Context, mgr HostStateManager, source, h
 		if err != nil {
 			return nil, err
 		}
-		if live.State != services.StateActive && live.State != services.StateActivating {
+		if liveHost.State != services.StateActive && liveHost.State != services.StateActivating {
 			continue
 		}
 		// add stop service
@@ -904,7 +912,8 @@ func GenerateServiceActions(ctx context.Context, mgr HostStateManager, source, h
 		if err != nil {
 			return nil, err
 		}
-		for _, t := range serviceStateHelper(services.Service{}, live) {
+		log.Debug("stopping untracked service", "service", v.Name)
+		for _, t := range serviceStateHelper(services.Service{}, *liveHost) {
 			act, err := getServiceManifestAction(sm, host, t)
 			if err != nil {
 				return nil, err
@@ -925,6 +934,7 @@ func GenerateServiceActions(ctx context.Context, mgr HostStateManager, source, h
 		}
 
 		for _, t := range serviceStateHelper(v, live) {
+			log.Debug("modifying service state", "service", v.Name, "live state", live.State, "expected state", v.State)
 			install, err := getServiceManifestAction(sm, source, t)
 			if err != nil {
 				return nil, err
