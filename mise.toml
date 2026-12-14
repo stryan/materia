@@ -50,6 +50,7 @@ depends = ["generate"]
 sources = ["**/*.go", "go.mod", "go.sum"]
 outputs = { auto = true }
 run = '''
+	export GOFLAGS="-tags=remote,exclude_graphdriver_btrfs,btrfs_noversion,exclude_graphdriver_devicemapper,containers_image_openpgp"
 	errortype -recommended ./cmd/... ./internal/... ./pkg/...
 	golangci-lint run ./cmd/... ./internal/... ./pkg/...
 '''
