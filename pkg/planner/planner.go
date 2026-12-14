@@ -888,15 +888,11 @@ func GenerateServiceActions(ctx context.Context, mgr HostStateManager, source, h
 	for _, v := range untrackedServices.List() {
 		if source != nil {
 			if sm, err := source.ServiceManifests.Get(v.Name); err == nil && sm.State == manifests.ServiceStateInert {
-				// don't services that are now inert, just leave em be
+				// don't modify services that are now inert, just leave em be
 				continue
 			}
 		}
-		hostServiceCfg, err := hostServices.Get(v.Name)
-		if err != nil {
-			return nil, err
-		}
-		liveHost, err := mgr.GetService(ctx, hostServiceCfg.Name)
+		liveHost, err := mgr.GetService(ctx, services.PathToService(v.Name))
 		if errors.Is(err, services.ErrServiceNotFound) {
 			// untracked service no longer exists, nothing to do
 			continue
