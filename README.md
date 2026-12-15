@@ -89,11 +89,15 @@ See [install](./install/) for example Quadlets.
 
 ### Available tags
 
-**stable**: Use the latest tagged release.
+**stable**: Use the latest tagged release. Recommended.
 
 **v<tag>**: Specific tagged release.
 
 **latest**: Latest push to master that passes integration tests.
+
+If you're interested in testing new features as they come and providing feedback, use **latest**.
+
+Otherwise, use **stable**.
 
 ### Validating Installations
 

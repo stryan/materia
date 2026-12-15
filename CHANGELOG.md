@@ -22,6 +22,7 @@ Best effort list of major changes and bugfixes
     - `lock.lock_dir`: Where to store file based locks. Defaults to run directory (`/run/materia` for root, `/run/user/uid/materia` for rootless)
     - This is only relevant if you're running multiple materia/materia-related instances as the same user
     - `pkg/dirs` has been updated to return the `Run` directory, which is now consumed by socket pathing as well.
+- feat: decouple source syncing from materia instance creation
 - feat/chore: update built-in `age` dependency to support PQC
 - feat: materia now attempts to recover from a full data directory (`/var/lib/materia`) deletion
 - feat: `executor.provenance` config option (default true) to mark when resources are installed by materia outside of materia controlled directories

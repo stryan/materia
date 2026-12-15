@@ -102,6 +102,10 @@ Directory where materia installs scripts resources. Defaults to `/usr/local/bin/
 
 Directory where materia keeps local cache of remote components. Defaults to `MATERIA_DIR/remote`
 
+#### `MATERIA_RUN_DIR`/**run_dir**
+
+Directory where materia stores run-time related files, like locks and sockets. Defaults to `/run/materia/` for root and `XDG_RUNTIME_DIR/materia` for nonroot.
+
 #### `MATERIA_ROOTLESS`/**rootless**
 
 (EXPERIMENTAL)
@@ -128,7 +132,7 @@ How long in seconds to wait when attempting to acquire the materia lock. Default
 
 #### `MATERIA_LOCK__LOCK_DIR`/**lock.lock_dir**
 
-Alternate location to store lock files instead of the `/run` directory.
+Alternate location to store lock files instead of the `MATERIA_RUN_DIR` directory.
 
 #### `MATERIA_ROLLBACK__KIND`/**rollback.kind**
 
