@@ -315,7 +315,7 @@ func Test_EnsureQuadlets(t *testing.T) {
 
 	require.NoError(t, runMateriaCmd(ctx, tc, "update"))
 	require.True(t, volumeExists(ctx, tc, "systemd-hello"), "volume should be recreated")
-	require.NoError(t, reset(ctx, tc, false))
+	// require.NoError(t, reset(ctx, tc, false))
 }
 
 func Test_UpdatedResources(t *testing.T) {

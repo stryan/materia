@@ -25,11 +25,15 @@ func (s *VarlinkServer) Facts(ctx context.Context, c varlinkapi.VarlinkCall, pat
 	log.Info("generating facts on request")
 	var jsonFacts []byte
 	err := s.srv.runner(func(m *materia.Materia) error {
-		snap, err := facts.Collect(ctx, m.Collectors...)
+		// NOTE this grabs the lock now, which we don't want in the long run
+		// remove this note once locking is handled at the command level
+		if err := commands.RunSync(ctx, m, nil); err != nil {
+			return fmt.Errorf("unable to sync: %w", err)
+		}
+		snap, err := commands.RunFacts(ctx, m)
 		if err != nil {
 			return fmt.Errorf("unable to get facts: %w", err)
 		}
-
 		var out any = snap.Snapshot()
 		if path != nil && *path != "" {
 			v, err := snap.LookupString(*path)
@@ -60,6 +64,9 @@ func (s *VarlinkServer) Plan(ctx context.Context, c varlinkapi.VarlinkCall) erro
 	var aplan *plan.Plan
 	err := s.srv.runner(func(m *materia.Materia) error {
 		var err error
+		if err := commands.RunSync(ctx, m, nil); err != nil {
+			return fmt.Errorf("unable to sync: %w", err)
+		}
 		aplan, err = commands.RunPlan(ctx, m, nil)
 		if err != nil {
 			return err
@@ -88,7 +95,10 @@ func (s *VarlinkServer) Sync(ctx context.Context, c varlinkapi.VarlinkCall, revi
 		opts.Revision = *revision
 	}
 	err := s.srv.runner(func(m *materia.Materia) error {
-		return m.Source.Sync(ctx, opts)
+		if err := commands.RunSync(ctx, m, opts); err != nil {
+			return fmt.Errorf("unable to sync: %w", err)
+		}
+		return nil
 	})
 	if err != nil {
 		return c.ReplySyncFailed(ctx, err.Error())

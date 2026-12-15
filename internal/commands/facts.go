@@ -21,6 +21,9 @@ func FactsCmd(ctx context.Context, k *koanf.Koanf, arg string) error {
 			log.Warnf("error closing materia: %v", err)
 		}
 	}()
+	if err := RunSync(ctx, m, nil); err != nil {
+		return err
+	}
 	snap, err := RunFacts(ctx, m)
 	if err != nil {
 		return err

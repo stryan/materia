@@ -3,12 +3,16 @@ package age
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 
+	"charm.land/log/v2"
 	"filippo.io/age"
 	"github.com/BurntSushi/toml"
 	"primamateria.systems/materia/pkg/attributes"
@@ -101,4 +105,17 @@ func (a *AgeStore) Lookup(ctx context.Context, f attributes.AttributesFilter) (m
 		attributes.ExtractVaultAttributes(results, attrs, f)
 	}
 	return results, nil
+}
+
+func (a AgeStore) ID() string {
+	h := sha256.New()
+	for _, s := range append(a.generalVaults, a.vaultfiles...) {
+		_, err := io.WriteString(h, s)
+		if err != nil {
+			log.Warn("unable to write hash for sops store ID: %w", err)
+			break
+		}
+	}
+	hash := hex.EncodeToString(h.Sum(nil))
+	return fmt.Sprintf("age-%v", hash)
 }

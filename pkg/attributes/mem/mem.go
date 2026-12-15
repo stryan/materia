@@ -32,3 +32,7 @@ func (m *MemoryEngine) Lookup(_ context.Context, _ attributes.AttributesFilter) 
 func (m *MemoryEngine) Add(key, value string) {
 	m.secrets[key] = value
 }
+
+func (m MemoryEngine) ID() string {
+	return "mem"
+}

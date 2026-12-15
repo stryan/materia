@@ -27,18 +27,20 @@ import (
 	"primamateria.systems/materia/pkg/plan"
 	"primamateria.systems/materia/pkg/planner"
 	"primamateria.systems/materia/pkg/repository"
+	"primamateria.systems/materia/pkg/source"
 )
 
 type Materia struct {
+	Config         *MateriaConfig
 	Hostname       string
 	Host           HostManager
 	Source         SourceManager
-	Manifest       *manifests.MateriaManifest
+	Manifest       *manifests.MateriaManifest // TODO don't store this here
 	Executor       *executor.Executor
 	Planner        *planner.Planner
 	Notifier       *notify.Notifier
-	Vault          AttributesEngine
-	Collectors     []facts.Collector
+	Vault          *MultiVaultEngine
+	Collectors     *facts.CollectorRegistry
 	macroGetter    func(*facts.Facts) macros.MacroMap
 	Lock           Locker
 	metricsReg     *prometheus.Registry
@@ -53,7 +55,7 @@ type Materia struct {
 	debug          bool
 }
 
-func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceManager, attributes AttributesEngine) (*Materia, error) {
+func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceManager) (*Materia, error) {
 	if err := c.Validate(); err != nil {
 		return nil, fmt.Errorf("invalid materia config: %w", err)
 	}
@@ -61,20 +63,6 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 	defaultSnippets := loadDefaultSnippets()
 	for _, v := range defaultSnippets {
 		snips[v.Name] = v
-	}
-	man, err := srcman.LoadManifest(manifests.MateriaManifestFile)
-	if err != nil {
-		return nil, fmt.Errorf("error loading manifest: %w", err)
-	}
-	if err := man.Validate(); err != nil {
-		return nil, fmt.Errorf("invalid materia manifest: %w", err)
-	}
-	for _, v := range man.Snippets {
-		s, err := configToSnippet(v)
-		if err != nil {
-			return nil, fmt.Errorf("can't generate snippet %v from config: %w", v.Name, err)
-		}
-		snips[s.Name] = s
 	}
 
 	hostname, err := facts.ResolveHostname(c.Hostname)
@@ -149,16 +137,19 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 	if err != nil {
 		return nil, fmt.Errorf("unable to create output dir:%w", err)
 	}
+
+	cr := facts.NewCollectorRegistry()
+	cr.Add(&facts.HostCollector{})
+
 	baseReg := prometheus.NewRegistry()
 	reg := prometheus.WrapRegistererWithPrefix("materia_", baseReg)
 	return &Materia{
+		Config:         c,
 		Host:           hm,
 		Hostname:       hostname,
 		Source:         srcman,
-		Manifest:       man,
 		debug:          c.Debug,
 		defaultTimeout: sc.Timeout,
-		Vault:          attributes,
 		OutputDir:      c.OutputDir,
 		Output:         outdir,
 		OutputMax:      5,
@@ -167,13 +158,10 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 		macroGetter: func(f *facts.Facts) macros.MacroMap {
 			return loadDefaultMacros(c, ec, hm, f, snips)
 		},
-		Executor: e,
-		Planner:  p,
-		Notifier: n,
-		Collectors: []facts.Collector{
-			&facts.HostCollector{},
-			&MateriaCollector{hostname, c, man, hm, outdir},
-		},
+		Executor:   e,
+		Planner:    p,
+		Notifier:   n,
+		Collectors: cr,
 		Lock:       l,
 		metricsReg: baseReg,
 		metrics:    newMetrics(reg),
@@ -339,12 +327,59 @@ func (m *Materia) CleanComponent(ctx context.Context, name string) error {
 	return err
 }
 
+func (m *Materia) Sync(ctx context.Context, opts *source.SyncOpts, useLocal bool) error {
+	if !useLocal {
+		log.Info("syncing sources")
+		if err := m.Source.Sync(ctx, opts); err != nil {
+			return err
+		}
+		if err := m.Source.LoadRemotes(ctx, manifests.MateriaManifestFile); err != nil {
+			return fmt.Errorf("error with repo remotes load: %w", err)
+		}
+	}
+	log.Info("loading materia data from source cache")
+	man, err := m.Source.LoadManifest(manifests.MateriaManifestFile)
+	if err != nil {
+		return fmt.Errorf("error loading manifest: %w", err)
+	}
+	if err := man.Validate(); err != nil {
+		return fmt.Errorf("invalid materia manifest: %w", err)
+	}
+	m.Manifest = man
+
+	defaultSnippets := loadDefaultSnippets()
+	snips := make(map[string]*macros.Snippet)
+	for _, v := range defaultSnippets {
+		snips[v.Name] = v
+	}
+
+	for _, v := range man.Snippets {
+		s, err := configToSnippet(v)
+		if err != nil {
+			return fmt.Errorf("can't generate snippet %v from config: %w", v.Name, err)
+		}
+		snips[s.Name] = s
+	}
+	m.snippets = snips
+
+	m.Vault, err = setupVault(m.Config)
+	if err != nil {
+		return fmt.Errorf("unable to load attributes vault(s): %w", err)
+	}
+
+	// regenerate materia facts collector
+	col := &MateriaCollector{m.Hostname, m.Config, man, m.Host, m.Output}
+	m.Collectors.Add(col)
+
+	return nil
+}
+
 func (m *Materia) Facts(ctx context.Context) (*facts.Facts, error) {
 	if err := m.lock(ctx); err != nil {
 		return nil, err
 	}
 	defer m.unlock()
-	snap, err := facts.Collect(ctx, m.Collectors...)
+	snap, err := m.Collectors.Collect(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("unable to get facts: %w", err)
 	}

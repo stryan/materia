@@ -47,6 +47,50 @@ func (_m *MockAttributesEngine) EXPECT() *MockAttributesEngine_Expecter {
 	return &MockAttributesEngine_Expecter{mock: &_m.Mock}
 }
 
+// ID provides a mock function for the type MockAttributesEngine
+func (_mock *MockAttributesEngine) ID() string {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for ID")
+	}
+
+	var r0 string
+	if returnFunc, ok := ret.Get(0).(func() string); ok {
+		r0 = returnFunc()
+	} else {
+		r0 = ret.Get(0).(string)
+	}
+	return r0
+}
+
+// MockAttributesEngine_ID_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ID'
+type MockAttributesEngine_ID_Call struct {
+	*mock.Call
+}
+
+// ID is a helper method to define mock.On call
+func (_e *MockAttributesEngine_Expecter) ID() *MockAttributesEngine_ID_Call {
+	return &MockAttributesEngine_ID_Call{Call: _e.mock.On("ID")}
+}
+
+func (_c *MockAttributesEngine_ID_Call) Run(run func()) *MockAttributesEngine_ID_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *MockAttributesEngine_ID_Call) Return(s string) *MockAttributesEngine_ID_Call {
+	_c.Call.Return(s)
+	return _c
+}
+
+func (_c *MockAttributesEngine_ID_Call) RunAndReturn(run func() string) *MockAttributesEngine_ID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // Lookup provides a mock function for the type MockAttributesEngine
 func (_mock *MockAttributesEngine) Lookup(context1 context.Context, attributesFilter attributes.AttributesFilter) (map[string]any, error) {
 	ret := _mock.Called(context1, attributesFilter)

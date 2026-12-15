@@ -41,6 +41,9 @@ func PlanCmd(ctx context.Context, k *koanf.Koanf, quiet bool, format string) err
 			log.Warnf("error closing materia: %v", err)
 		}
 	}()
+	if err := RunSync(ctx, m, nil); err != nil {
+		return err
+	}
 	facts, err := m.Facts(ctx)
 	if err != nil {
 		return err

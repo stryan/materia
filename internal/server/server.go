@@ -15,7 +15,6 @@ import (
 	"github.com/knadh/koanf/v2"
 	"golang.org/x/sync/errgroup"
 	"primamateria.systems/materia/internal/commands"
-	"primamateria.systems/materia/pkg/facts"
 	"primamateria.systems/materia/pkg/materia"
 	"primamateria.systems/materia/pkg/notify"
 	"primamateria.systems/materia/pkg/plan"
@@ -36,7 +35,7 @@ type Server struct {
 }
 
 func getHostname(ctx context.Context, m *materia.Materia) (string, error) {
-	f, err := facts.Collect(ctx, m.Collectors...)
+	f, err := m.Collectors.Collect(ctx)
 	if err != nil {
 		return "", err
 	}
@@ -80,6 +79,9 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 			return "", err
 		}
 		defer func() { _ = m.Close() }()
+		if err := m.Sync(ctx, nil, false); err != nil {
+			return "", err
+		}
 		return getHostname(ctx, m)
 	}()
 	if err != nil {
@@ -95,7 +97,11 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 		token:          conf.Token,
 		cancel:         serverClose,
 		materiaBuilder: func() (*materia.Materia, error) {
-			return serverMateria(ctx, k, conf)
+			m, err := serverMateria(ctx, k, conf)
+			if err != nil {
+				return nil, err
+			}
+			return m, nil
 		},
 		notifier: notifier,
 		hostname: hostname,
@@ -194,6 +200,13 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 	return gerr
 }
 
+func (s *Server) sync(ctx context.Context, m *materia.Materia, opts *source.SyncOpts) error {
+	if err := commands.RunSync(ctx, m, opts); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *Server) plan(ctx context.Context, m *materia.Materia) (*plan.Plan, error) {
 	aplan, err := commands.RunPlan(ctx, m, nil)
 	if aplan != nil {
@@ -208,7 +221,7 @@ func (s *Server) plan(ctx context.Context, m *materia.Materia) (*plan.Plan, erro
 // reused between background and foreground sync
 func (s *Server) update(ctx context.Context, opts *source.SyncOpts) (steps, total int64, err error) {
 	err = s.runner(func(m *materia.Materia) error {
-		if err := m.Source.Sync(ctx, opts); err != nil {
+		if err := s.sync(ctx, m, opts); err != nil {
 			return fmt.Errorf("unable to sync sources: %w", err)
 		}
 		plan, err := s.plan(ctx, m)
@@ -274,6 +287,10 @@ func (s *Server) backgroundPlan(ctx context.Context) error {
 		case <-ticker.C:
 			log.Info("Running background plan")
 			cerr := s.runner(func(m *materia.Materia) error {
+				err := s.sync(ctx, m, nil)
+				if err != nil {
+					return err
+				}
 				plan, err := s.plan(ctx, m)
 				if err != nil {
 					return err

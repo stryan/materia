@@ -9,18 +9,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
-	"primamateria.systems/materia/pkg/attributes/mem"
 	"primamateria.systems/materia/pkg/containers"
 	"primamateria.systems/materia/pkg/executor"
-	"primamateria.systems/materia/pkg/manifests"
 	"primamateria.systems/materia/pkg/mocks"
 )
 
 func TestNew(t *testing.T) {
 	hm := mocks.NewMockHostManager(t)
 	sm := mocks.NewMockSourceManager(t)
-	sm.EXPECT().LoadManifest(manifests.MateriaManifestFile).Return(&manifests.MateriaManifest{}, nil)
-	engine := mem.NewMemoryEngine()
 	tmpdir := t.TempDir()
 	m, err := New(context.Background(), &MateriaConfig{
 		QuadletDir: filepath.Join(tmpdir, "/tmp/materia/quadlets"),
@@ -30,7 +26,7 @@ func TestNew(t *testing.T) {
 		SourceDir:  filepath.Join(tmpdir, "/materia/source"),
 		OutputDir:  filepath.Join(tmpdir, "/materia/output"),
 		RemoteDir:  filepath.Join(tmpdir, "/materia/source/remote"),
-	}, hm, sm, engine)
+	}, hm, sm)
 	assert.NoError(t, err)
 	assert.NotNil(t, m)
 }
@@ -79,13 +75,11 @@ func TestNew_PathOverrides(t *testing.T) {
 					Return([]*containers.Container{{Hostname: hostname, BindMounts: tc.mounts}}, nil)
 			}
 			sm := mocks.NewMockSourceManager(t)
-			sm.EXPECT().LoadManifest(manifests.MateriaManifestFile).Return(&manifests.MateriaManifest{}, nil)
-
 			m, err := New(context.Background(), &MateriaConfig{
 				MateriaDir: data, QuadletDir: quadlets, ScriptsDir: scripts, ServiceDir: services,
 				OutputDir: data + "/output", SourceDir: data + "/source", RemoteDir: data + "/remote",
 				Rootless: tc.rootless, ExecutorConfig: tc.override,
-			}, hm, sm, mem.NewMemoryEngine())
+			}, hm, sm)
 			require.NoError(t, err)
 
 			assert.Equal(t, tc.want, m.Executor.ExecutorConfig)

@@ -2,12 +2,16 @@ package sops
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"path/filepath"
 	"strings"
 
+	"charm.land/log/v2"
 	"github.com/getsops/sops/v3/cmd/sops/formats"
 	"github.com/getsops/sops/v3/decrypt"
 	"gopkg.in/ini.v1"
@@ -104,4 +108,17 @@ func (s *SopsStore) Lookup(ctx context.Context, f attributes.AttributesFilter) (
 		attributes.ExtractVaultAttributes(results, attrs, f)
 	}
 	return results, nil
+}
+
+func (s SopsStore) ID() string {
+	h := sha256.New()
+	for _, vs := range append(s.generalVaults, s.vaultfiles...) {
+		_, err := io.WriteString(h, vs)
+		if err != nil {
+			log.Warn("unable to write hash for sops store ID: %w", err)
+			break
+		}
+	}
+	hash := hex.EncodeToString(h.Sum(nil))
+	return fmt.Sprintf("sops-%v", hash)
 }

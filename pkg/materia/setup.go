@@ -15,7 +15,6 @@ import (
 	"primamateria.systems/materia/pkg/attributes/mem"
 	"primamateria.systems/materia/pkg/attributes/sops"
 	"primamateria.systems/materia/pkg/hostman"
-	"primamateria.systems/materia/pkg/manifests"
 	"primamateria.systems/materia/pkg/source"
 	"primamateria.systems/materia/pkg/sourceman"
 )
@@ -62,60 +61,40 @@ func NewFromConfig(ctx context.Context, c *MateriaConfig, src source.Source) (*M
 	if err := sm.AddSource(src, nil, nil, true); err != nil {
 		return nil, err
 	}
-	if !c.NoSync {
-		if err := sm.Sync(ctx, nil); err != nil {
-			return nil, fmt.Errorf("error with initial repo sync: %w", err)
-		}
-		if err := sm.LoadRemotes(ctx, manifests.MateriaManifestFile); err != nil {
-			return nil, fmt.Errorf("error with repo remotes load: %w", err)
-		}
-	}
-	vault, err := setupVault(c)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create attributes engine: %w", err)
-	}
-
-	return New(ctx, c, hm, sm, vault)
+	return New(ctx, c, hm, sm)
 }
 
-func setupVault(c *MateriaConfig) (AttributesEngine, error) {
+func setupVault(c *MateriaConfig) (*MultiVaultEngine, error) {
 	var vaults []AttributesEngine
 	sourcePath := filepath.Join(c.SourceDir, c.SourceSubpath)
-	if c.AgeConfig != nil {
+	if c.AgeConfig != nil && (c.Attributes == "" || c.Attributes == "age") {
 		vault, err := age.NewAgeStore(*c.AgeConfig, sourcePath)
 		if err != nil {
 			return nil, fmt.Errorf("error creating age store: %w", err)
 		}
-		if c.Attributes == "age" {
-			return vault, nil
-		}
 		vaults = append(vaults, vault)
 	}
-	if c.FileConfig != nil {
+	if c.FileConfig != nil && (c.Attributes == "" || c.Attributes == "file") {
 		vault, err := fileattrs.NewFileStore(*c.FileConfig, sourcePath)
 		if err != nil {
 			return nil, fmt.Errorf("error creating file store: %w", err)
 		}
-
-		if c.Attributes == "file" {
-			return vault, nil
-		}
 		vaults = append(vaults, vault)
 	}
-	if c.SopsConfig != nil {
+	if c.SopsConfig != nil && (c.Attributes == "" || c.Attributes == "sops") {
 		vault, err := sops.NewSopsStore(*c.SopsConfig, sourcePath)
 		if err != nil {
 			return nil, fmt.Errorf("error creating sops store: %w", err)
 		}
-		if c.Attributes == "sops" {
-			return vault, nil
-		}
-
 		vaults = append(vaults, vault)
 	}
 	if len(vaults) == 0 {
+		mva, err := NewMultiVaultEngine(mem.NewMemoryEngine())
+		if err != nil {
+			return nil, err
+		}
 		log.Warn("No attributes engines configured: defaulting to in-memory")
-		return mem.NewMemoryEngine(), nil
+		return mva, nil
 	}
 	return NewMultiVaultEngine(vaults...)
 }

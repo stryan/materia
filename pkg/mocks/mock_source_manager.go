@@ -529,6 +529,63 @@ func (_c *MockSourceManager_LoadManifest_Call) RunAndReturn(run func(s string) (
 	return _c
 }
 
+// LoadRemotes provides a mock function for the type MockSourceManager
+func (_mock *MockSourceManager) LoadRemotes(ctx context.Context, filename string) error {
+	ret := _mock.Called(ctx, filename)
+
+	if len(ret) == 0 {
+		panic("no return value specified for LoadRemotes")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) error); ok {
+		r0 = returnFunc(ctx, filename)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockSourceManager_LoadRemotes_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'LoadRemotes'
+type MockSourceManager_LoadRemotes_Call struct {
+	*mock.Call
+}
+
+// LoadRemotes is a helper method to define mock.On call
+//   - ctx context.Context
+//   - filename string
+func (_e *MockSourceManager_Expecter) LoadRemotes(ctx any, filename any) *MockSourceManager_LoadRemotes_Call {
+	return &MockSourceManager_LoadRemotes_Call{Call: _e.mock.On("LoadRemotes", ctx, filename)}
+}
+
+func (_c *MockSourceManager_LoadRemotes_Call) Run(run func(ctx context.Context, filename string)) *MockSourceManager_LoadRemotes_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockSourceManager_LoadRemotes_Call) Return(err error) *MockSourceManager_LoadRemotes_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockSourceManager_LoadRemotes_Call) RunAndReturn(run func(ctx context.Context, filename string) error) *MockSourceManager_LoadRemotes_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ReadResource provides a mock function for the type MockSourceManager
 func (_mock *MockSourceManager) ReadResource(resource components.Resource) (string, error) {
 	ret := _mock.Called(resource)

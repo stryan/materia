@@ -3,11 +3,15 @@ package file
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 
+	"charm.land/log/v2"
 	"github.com/BurntSushi/toml"
 	"primamateria.systems/materia/pkg/attributes"
 )
@@ -86,4 +90,17 @@ func (s *FileStore) Lookup(ctx context.Context, f attributes.AttributesFilter) (
 
 	}
 	return results, nil
+}
+
+func (f FileStore) ID() string {
+	h := sha256.New()
+	for _, s := range append(f.generalVaults, f.vaultfiles...) {
+		_, err := io.WriteString(h, s)
+		if err != nil {
+			log.Warn("unable to write hash for sops store ID: %w", err)
+			break
+		}
+	}
+	hash := hex.EncodeToString(h.Sum(nil))
+	return fmt.Sprintf("file-%v", hash)
 }
