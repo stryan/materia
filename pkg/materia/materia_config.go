@@ -32,6 +32,7 @@ type MateriaConfig struct {
 	SourceDir        string                      `toml:"source_dir"`
 	OutputDir        string                      `toml:"output_dir"`
 	RemoteDir        string                      `toml:"remote_dir"`
+	RunDir           string                      `toml:"run_dir"`
 	NoSync           bool                        `toml:"nosync"`
 	SourceSubpath    string                      `toml:"source_subpath"`
 	Lock             string                      `toml:"lock"`
@@ -72,6 +73,7 @@ func NewConfig(k *koanf.Koanf) (*MateriaConfig, error) {
 	c.ScriptsDir = cmp.Or(k.String("scripts_dir"), c.ScriptsDir)
 	c.OutputDir = cmp.Or(k.String("output_dir"), c.OutputDir)
 	c.RemoteDir = cmp.Or(k.String("remote_dir"), c.RemoteDir)
+	c.RunDir = cmp.Or(k.String("run_dir"), c.RunDir)
 
 	c.NoSync = k.Bool("nosync")
 	c.SourceSubpath = k.String("source_subpath")
@@ -170,6 +172,7 @@ func DefaultConfig() (*MateriaConfig, error) {
 		SourceDir:  mdirs.Source,
 		OutputDir:  mdirs.Output,
 		RemoteDir:  mdirs.Remote,
+		RunDir:     mdirs.Run,
 		NoSync:     false,
 		LockConfig: LockConfig{
 			Type:    "file",

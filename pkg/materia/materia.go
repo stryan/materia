@@ -113,13 +113,13 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 	var l Locker
 	switch c.Lock {
 	case "dbus":
-		l, err = lock.NewDbusLocker(sc.DbusSocket, c.LockTimeout)
+		l, err = lock.NewDbusLocker(sc.DbusSocket, c.LockConfig.Timeout)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create dbus locker: %w", err)
 		}
 
 	case "file", "":
-		l, err = lock.NewFileLock(filepath.Join(c.MateriaDir, "lockfile"), c.LockTimeout)
+		l, err = lock.NewFileLock(filepath.Join(c.LockConfig.LockDir, "lockfile"), c.LockConfig.Timeout)
 		if err != nil {
 			return nil, fmt.Errorf("unable to create file locker: %w", err)
 		}

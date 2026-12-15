@@ -130,5 +130,9 @@ func SetupDirectories(c *MateriaConfig) error {
 	if err != nil && !errors.Is(err, fs.ErrExist) {
 		return fmt.Errorf("error creating components in prefix: %w", err)
 	}
+	err = os.MkdirAll(c.RunDir, 0o755)
+	if err != nil && !errors.Is(err, fs.ErrExist) {
+		return fmt.Errorf("error creating run dir: %W", err)
+	}
 	return nil
 }
