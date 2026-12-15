@@ -125,13 +125,16 @@ func (s *ServiceManager) ApplyService(ctx context.Context, name string, action S
 		if err != nil {
 			return fmt.Errorf("cannot enable unit %v: %w", name, err)
 		}
-		return nil
+		// systemctl enable automatically reloads units after enabling, to make sure future actions see the new symlinks
+		// we probably don't need to do this, but it seems safer to stay in line with systemctl
+		return s.Conn.ReloadContext(ctx)
 	case ServiceDisable:
 		_, err = s.Conn.DisableUnitFilesContext(ctx, []string{name}, false)
 		if err != nil {
 			return fmt.Errorf("cannot disable unit %v: %w", name, err)
 		}
-		return nil
+		// See the note for enable
+		return s.Conn.ReloadContext(ctx)
 	case ServiceReloadService:
 		_, err = s.Conn.ReloadUnitContext(ctx, name, "fail", callback)
 	case ServiceStart:
