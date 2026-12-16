@@ -1,6 +1,7 @@
 package facts
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,15 +22,27 @@ type Facts struct {
 // GetTypedFacts returns what a collector stored, as it was stored i.e. in the original struct
 func GetTypedFacts[T any](f *Facts, namespace string) (T, error) {
 	var og T
-	fact, ok := f.typedFacts[namespace]
-	if !ok {
-		return og, fmt.Errorf("not a known namespace: %v", namespace)
+	if fact, ok := f.typedFacts[namespace]; ok {
+		t, ok := fact.(T)
+		if !ok {
+			return og, fmt.Errorf("incorrect fact type (%v) for namespace %v", fact, namespace)
+		}
+		return t, nil
 	}
-	t, ok := fact.(T)
+	// lookup in raw facts
+	raw, ok := f.rawFacts[namespace]
 	if !ok {
-		return og, fmt.Errorf("incorrect fact type (%v) for namespace %v", fact, namespace)
+		return og, fmt.Errorf("invalid namespace %v", namespace)
 	}
-	return t, nil
+	b, err := json.Marshal(raw)
+	if err != nil {
+		return og, fmt.Errorf("invalid raw facts data stored: %w", err)
+	}
+	var res T
+	if err := json.Unmarshal(b, &res); err != nil {
+		return og, fmt.Errorf("unable to unmarshal raw facts data: %w", err)
+	}
+	return res, nil
 }
 
 func (f *Facts) Snapshot() map[string]any { return f.typedFacts }
@@ -74,7 +87,7 @@ func (f *Facts) Lookup(path Path) (any, error) {
 			if err != nil {
 				return nil, fmt.Errorf("%w: expected facts slice index, got %v", ErrFactNotFound, index)
 			}
-			if idx < 0 || idx > len(node) {
+			if idx < 0 || idx >= len(node) {
 				return nil, fmt.Errorf("%w: facts index %v out of bounds for facts slice (%v)", ErrFactNotFound, idx, len(node))
 			}
 			cur = node[idx]
@@ -108,4 +121,21 @@ func (f *Facts) LookupString(key string) (any, error) {
 
 func (f *Facts) MarshalJSON() ([]byte, error) {
 	return json.Marshal(f.rawFacts)
+}
+
+func (f *Facts) UnmarshalJSON(data []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	raw := map[string]any{}
+	if err := dec.Decode(&raw); err != nil {
+		return fmt.Errorf("invalid facts json: %w", err)
+	}
+	for ns, v := range raw {
+		if _, ok := v.(map[string]any); !ok {
+			return fmt.Errorf("fact namespace %v is not an object", ns)
+		}
+	}
+	f.rawFacts = raw
+	f.typedFacts = map[string]any{}
+	return nil
 }

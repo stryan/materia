@@ -89,3 +89,19 @@ func TestFacts_Lookup(t *testing.T) {
 		})
 	}
 }
+
+func TestFacts_Transfer(t *testing.T) {
+	b, err := json.Marshal(testFacts)
+	require.NoError(t, err)
+
+	var got Facts
+	require.NoError(t, json.Unmarshal(b, &got))
+
+	assert.Equal(t, testFacts.rawFacts, got.rawFacts)
+	assert.Equal(t, testFacts.Keys(), got.Keys())
+
+	// make sure we can still get typed facts even if we're parsing from raw
+	host, err := GetTypedFacts[HostFacts](&got, "host") // should be rem
+	require.NoError(t, err)
+	assert.Equal(t, "rem", host.Hostname)
+}
