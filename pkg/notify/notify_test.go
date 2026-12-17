@@ -13,7 +13,7 @@ import (
 )
 
 func newNotifier(t *testing.T, triggers map[string]string) *Notifier {
-	n, err := NewNotifier(NotifyConfig{Triggers: triggers})
+	n, err := NewNotifier(NotifyConfig{Triggers: triggers}, "")
 	require.NoError(t, err)
 	return n
 }
@@ -81,6 +81,6 @@ func Test_Notify_FallbackDefault(t *testing.T) {
 func Test_NewNotifier_InvalidConfig(t *testing.T) {
 	_, err := NewNotifier(NotifyConfig{Triggers: map[string]string{
 		"foo": "https://example.com",
-	}})
+	}}, "")
 	assert.Error(t, err)
 }

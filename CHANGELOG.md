@@ -36,7 +36,12 @@ Best effort list of major changes and bugfixes
         - `update_endpoint`
         - `default` notification type
     - new `server.idle_timeout` config setting for amount of time (in seconds) to wait before stopping the server again
-    - new `notify.info` notification target
+    - new `notify.info` notification target. Replaces `notify.default` for server announcements.
+- feat: `config` facts namespace
+    - `config.hostname`: the configured host name
+    - `config.roles`: The configured roles
+    - `materia.hostname` and `materia.roles` still exist and represent the actual hostname/roles list materia uses (i.e. the OS hostname unless another hostname is configured)
+- rework: `server` mode no longer does a sync on start-up
 - deprecated: removed `podman_command` setting and associated features
 - docs: big cleanup
 - chore: add `errortype` linting

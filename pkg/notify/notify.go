@@ -11,14 +11,16 @@ import (
 
 type Notifier struct {
 	NotifyConfig
+	prefix string
 }
 
-func NewNotifier(cfg NotifyConfig) (*Notifier, error) {
+func NewNotifier(cfg NotifyConfig, prefix string) (*Notifier, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
 	return &Notifier{
 		cfg,
+		prefix,
 	}, nil
 }
 
@@ -38,6 +40,9 @@ func (n *Notifier) Notify(ctx context.Context, event, msg string) error {
 			// no configured trigger and no default set, for now don't notify
 			return nil
 		}
+	}
+	if n.prefix != "" {
+		msg = fmt.Sprintf("%v: %v", n.prefix, msg)
 	}
 	if err := sendMessage(ctx, dest, msg); err != nil {
 		return err

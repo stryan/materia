@@ -64,11 +64,7 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 	for _, v := range defaultSnippets {
 		snips[v.Name] = v
 	}
-
-	hostname, err := facts.ResolveHostname(c.Hostname)
-	if err != nil {
-		return nil, fmt.Errorf("unable to resolve hostname: %w", err)
-	}
+	var err error
 	pc := c.PlannerConfig
 	ec := c.ExecutorConfig
 	if c.Rootless {
@@ -128,7 +124,7 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 	default:
 		return nil, fmt.Errorf("invalid lock setting: %v", c.Lock)
 	}
-	n, err := notify.NewNotifier(nc)
+	n, err := notify.NewNotifier(nc, "")
 	if err != nil {
 		return nil, err
 	}
@@ -140,13 +136,13 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 
 	cr := facts.NewCollectorRegistry()
 	cr.Add(&facts.HostCollector{})
+	cr.Add(&MateriaConfigCollector{c})
 
 	baseReg := prometheus.NewRegistry()
 	reg := prometheus.WrapRegistererWithPrefix("materia_", baseReg)
 	return &Materia{
 		Config:         c,
 		Host:           hm,
-		Hostname:       hostname,
 		Source:         srcman,
 		debug:          c.Debug,
 		defaultTimeout: sc.Timeout,
@@ -167,6 +163,34 @@ func New(ctx context.Context, c *MateriaConfig, hm HostManager, srcman SourceMan
 		metrics:    newMetrics(reg),
 		Rollback:   rollback,
 	}, nil
+}
+
+func (m *Materia) ResolveHostname(ctx context.Context) (string, error) {
+	if m.Collectors == nil {
+		return "", errors.New("no collectors registered")
+	}
+	f, err := m.Collectors.Collect(ctx)
+	if err != nil {
+		return "", err
+	}
+	options := []facts.Path{
+		{"materia", "hostname"},
+		{"config", "hostname"},
+		{"host", "hostname"},
+	}
+	for _, p := range options {
+		val, err := f.Lookup(p)
+		if errors.Is(err, facts.ErrFactNotFound) {
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		if hname, ok := val.(string); ok && hname != "" {
+			return hname, nil
+		}
+	}
+	return "", errors.New("hostname not found")
 }
 
 func (m *Materia) lock(ctx context.Context) error {
@@ -368,7 +392,7 @@ func (m *Materia) Sync(ctx context.Context, opts *source.SyncOpts, useLocal bool
 	}
 
 	// regenerate materia facts collector
-	col := &MateriaCollector{m.Hostname, m.Config, man, m.Host, m.Output}
+	col := &MateriaCollector{man, m.Host, m.Output}
 	m.Collectors.Add(col)
 
 	return nil

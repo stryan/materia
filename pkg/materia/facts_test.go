@@ -28,6 +28,14 @@ func fakeOutput(t *testing.T, input executionOutput, out *repository.ManagedDir,
 
 func TestMateriaCollector_Collect(t *testing.T) {
 	presentday := time.Date(1998, time.July, 6, 0, 0, 0, 0, time.UTC)
+	cc := &MateriaConfigCollector{
+		cfg: &MateriaConfig{
+			Hostname: "ivy",
+			Roles:    []string{"support"},
+		},
+	}
+	base, err := facts.Collect(t.Context(), cc)
+	require.Nil(t, err)
 	tests := []struct {
 		name string // description of this test case
 		// Named input parameters for target function.
@@ -37,39 +45,34 @@ func TestMateriaCollector_Collect(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "invalid",
+			name:  "invalid",
+			accum: base,
 			setup: func() MateriaCollector {
-				return MateriaCollector{
-					hostname: "ivy",
-				}
+				return MateriaCollector{}
 			},
 			wantErr: true,
 		},
 		{
-			name: "empty",
+			name:  "empty",
+			accum: base,
 			setup: func() MateriaCollector {
 				lister := mocks.NewMockHostManager(t)
 				lister.EXPECT().ListInstalledComponents().Return([]string{}, nil)
 				return MateriaCollector{
-					hostname:   "ivy",
-					config:     &MateriaConfig{},
 					manifest:   &manifests.MateriaManifest{},
 					hostLister: lister,
 				}
 			},
-			want:    MateriaFacts{Hostname: "ivy", InstalledComponents: []string{}, AssignedComponents: []string{}},
+			want:    MateriaFacts{Hostname: "ivy", Roles: []string{"support"}, InstalledComponents: []string{}, AssignedComponents: []string{}},
 			wantErr: false,
 		},
 		{
-			name: "basic",
+			name:  "basic",
+			accum: base,
 			setup: func() MateriaCollector {
 				lister := mocks.NewMockHostManager(t)
 				lister.EXPECT().ListInstalledComponents().Return([]string{}, nil)
 				return MateriaCollector{
-					hostname: "ivy",
-					config: &MateriaConfig{
-						Roles: []string{"support"},
-					},
 					manifest: &manifests.MateriaManifest{
 						Roles: map[string]manifests.Role{
 							"support": {
@@ -84,13 +87,12 @@ func TestMateriaCollector_Collect(t *testing.T) {
 			wantErr: false,
 		},
 		{
-			name: "assigned and installed",
+			name:  "assigned and installed",
+			accum: base,
 			setup: func() MateriaCollector {
 				lister := mocks.NewMockHostManager(t)
 				lister.EXPECT().ListInstalledComponents().Return([]string{"gargoyle"}, nil)
 				return MateriaCollector{
-					hostname: "ivy",
-					config:   &MateriaConfig{},
 					manifest: &manifests.MateriaManifest{
 						Hosts: map[string]manifests.Host{
 							"ivy": {
@@ -123,15 +125,12 @@ func TestMateriaCollector_Collect(t *testing.T) {
 					Timestamp:   presentday,
 				}, fakeOut, 0)
 				return MateriaCollector{
-					hostname:   "ivy",
-					config:     &MateriaConfig{},
 					manifest:   &manifests.MateriaManifest{},
 					hostLister: lister,
 					OutputDir:  fakeOut,
 				}
 			},
 			want: MateriaFacts{
-				Hostname:            "ivy",
 				AssignedComponents:  []string{},
 				InstalledComponents: []string{},
 				LastRevision:        "latest",
@@ -159,15 +158,12 @@ func TestMateriaCollector_Collect(t *testing.T) {
 				fakeOut.EXPECT().Exists(mock.Anything, "lastrun.toml").Return(true, nil)
 				fakeOut.EXPECT().Get(mock.Anything, "lastrun.toml").Return(outData, nil)
 				return MateriaCollector{
-					hostname:   "ivy",
-					config:     &MateriaConfig{},
 					manifest:   &manifests.MateriaManifest{},
 					hostLister: lister,
 					OutputDir:  fakeOut,
 				}
 			},
 			want: MateriaFacts{
-				Hostname:            "ivy",
 				AssignedComponents:  []string{},
 				InstalledComponents: []string{},
 				LastRevision:        "latest",
@@ -197,6 +193,64 @@ func TestMateriaCollector_Collect(t *testing.T) {
 				t.Fatal("Collect() succeeded unexpectedly")
 			}
 			mfacts, ok := got.(MateriaFacts)
+			require.True(t, ok)
+			require.EqualValues(t, tt.want, mfacts, "wanted %v got %v", tt.want, got)
+		})
+	}
+}
+
+func TestMateriaConfigCollector_Collect(t *testing.T) {
+	tests := []struct {
+		name string // description of this test case
+		// Named input parameters for target function.
+		accum   *facts.Facts
+		input   *MateriaConfig
+		want    MateriaConfigFacts
+		wantErr bool
+	}{
+		{
+			name:    "invalid",
+			input:   nil,
+			wantErr: true,
+		},
+		{
+			name:    "empty",
+			input:   &MateriaConfig{},
+			want:    MateriaConfigFacts{},
+			wantErr: false,
+		},
+		{
+			name: "basic",
+			input: &MateriaConfig{
+				Hostname: "ivy",
+				Roles:    []string{"support"},
+			},
+			want:    MateriaConfigFacts{Hostname: "ivy", Roles: []string{"support"}},
+			wantErr: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := MateriaConfigCollector{
+				cfg: tt.input,
+			}
+			if err := c.Validate(); err != nil {
+				if tt.wantErr {
+					return
+				}
+				require.Nil(t, err, "wanted a valid collector")
+			}
+			got, gotErr := c.Collect(t.Context(), tt.accum)
+			if gotErr != nil {
+				if !tt.wantErr {
+					t.Errorf("Collect() failed: %v", gotErr)
+				}
+				return
+			}
+			if tt.wantErr {
+				t.Fatal("Collect() succeeded unexpectedly")
+			}
+			mfacts, ok := got.(MateriaConfigFacts)
 			require.True(t, ok)
 			require.EqualValues(t, tt.want, mfacts, "wanted %v got %v", tt.want, got)
 		})

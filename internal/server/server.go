@@ -34,20 +34,7 @@ type Server struct {
 	cancel                       context.CancelCauseFunc
 	mu                           sync.Mutex
 	materiaBuilder               func() (*materia.Materia, error)
-	hostname                     string // TODO remove
 	notifier                     *notify.Notifier
-}
-
-func getHostname(ctx context.Context, m *materia.Materia) (string, error) {
-	f, err := m.Collectors.Collect(ctx)
-	if err != nil {
-		return "", err
-	}
-	mf, err := materia.ToMateriaFacts(f)
-	if err != nil {
-		return "", err
-	}
-	return mf.Hostname, nil
 }
 
 func isSocketActivated() bool {
@@ -97,22 +84,18 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 			Triggers: map[string]string{notify.NotifyUpdate: conf.NotifyWebhook},
 		}
 	}
-	notifier, err := notify.NewNotifier(nc)
-	if err != nil {
-		return err
-	}
-
 	hostname, err := func() (string, error) {
 		m, err := serverMateria(ctx, k, conf)
 		if err != nil {
 			return "", err
 		}
 		defer func() { _ = m.Close() }()
-		if err := m.Sync(ctx, nil, false); err != nil {
-			return "", err
-		}
-		return getHostname(ctx, m)
+		return m.ResolveHostname(ctx)
 	}()
+	if err != nil {
+		return err
+	}
+	notifier, err := notify.NewNotifier(nc, hostname)
 	if err != nil {
 		return err
 	}
@@ -133,7 +116,6 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 			return m, nil
 		},
 		notifier: notifier,
-		hostname: hostname,
 	}
 	spath := serv.Socket
 	if spath == "" {
@@ -346,8 +328,7 @@ func (s *Server) backgroundPlan(ctx context.Context) error {
 }
 
 func (s *Server) notify(ctx context.Context, msg string) error {
-	payload := fmt.Sprintf("%v: %v", s.hostname, msg)
-	return s.notifier.Notify(ctx, notify.NotifyDefault, payload)
+	return s.notifier.Notify(ctx, notify.NotifyInfo, msg)
 }
 
 func (s *Server) notifyOnFailure(ctx context.Context, what string, err error) error {

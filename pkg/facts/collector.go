@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 )
 
 type Collector interface {
@@ -30,6 +31,18 @@ func Collect(ctx context.Context, cs ...Collector) (*Facts, error) {
 		f.rawFacts[v.Namespace()] = serializedFacts
 	}
 	return f, nil
+}
+
+func Combine(ctx context.Context, facts ...*Facts) *Facts {
+	f := &Facts{
+		typedFacts: map[string]any{},
+		rawFacts:   map[string]any{},
+	}
+	for _, fs := range facts {
+		maps.Copy(f.rawFacts, fs.rawFacts)
+		maps.Copy(f.typedFacts, fs.typedFacts)
+	}
+	return f
 }
 
 // normalize takes a Facts struct as an any, serializes it through json, then returns the de-serialized map

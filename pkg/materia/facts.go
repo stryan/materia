@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"slices"
 	"time"
 
@@ -27,8 +28,6 @@ type outputLister interface {
 }
 
 type MateriaCollector struct {
-	hostname   string // gotta pass this in since it needs to be stable but overridden by configs
-	config     *MateriaConfig
 	manifest   *manifests.MateriaManifest
 	hostLister compLister
 	OutputDir  outputLister
@@ -49,32 +48,44 @@ func (c *MateriaCollector) Namespace() string {
 }
 
 func (c *MateriaCollector) Validate() error {
-	if c.config == nil {
-		return errors.New("need config")
-	}
 	if c.manifest == nil {
 		return errors.New("need manifest")
 	}
 	if c.hostLister == nil {
 		return errors.New("need host component lister")
 	}
-	if c.hostname == "" && c.config.Hostname == "" {
-		return errors.New("need hostname")
-	}
 	return nil
 }
 
 func (c *MateriaCollector) Collect(ctx context.Context, accum *facts.Facts) (any, error) {
-	res := MateriaFacts{
-		Hostname: c.hostname,
+	res := MateriaFacts{}
+	var err error
+	hostFacts := facts.HostFacts{}
+	configFacts := MateriaConfigFacts{}
+	if accum != nil {
+		hostFacts, err = facts.ToHostFacts(accum)
+		if err != nil {
+			log.Warn("no host facts for materia facts collector")
+		}
+		configFacts, err = ToMateriaConfigFacts(accum)
+		if err != nil {
+			log.Warn("no config facts for materia facts collector")
+		}
 	}
-	if c.config.Hostname != "" {
-		res.Hostname = c.config.Hostname
+	hostname := hostFacts.Hostname
+	if configFacts.Hostname != "" {
+		hostname = configFacts.Hostname
 	}
-	roles, err := GetRoles(ctx, c.config, c.manifest, res.Hostname)
-	if err != nil {
-		return nil, err
+	roles := configFacts.Roles
+	if len(roles) == 0 || configFacts.Roles == nil {
+		roles, err = getRolesFromManifest(ctx, c.manifest, hostname)
+		if err != nil {
+			return nil, fmt.Errorf("unable to get roles from manifest: %w", err)
+		}
+		fmt.Fprintf(os.Stderr, "FBLTHP[167]: facts.go:81: roles=%+v\n", roles)
 	}
+
+	res.Hostname = hostname
 	res.Roles = roles
 	assigned, err := GetAssignedComponents(c.manifest, res.Hostname, roles)
 	if err != nil {
@@ -143,6 +154,40 @@ func (c *MateriaCollector) Collect(ctx context.Context, accum *facts.Facts) (any
 
 func ToMateriaFacts(f *facts.Facts) (MateriaFacts, error) {
 	return facts.GetTypedFacts[MateriaFacts](f, factsNamespace)
+}
+
+const configFactsNamespace = "config"
+
+type MateriaConfigCollector struct {
+	cfg *MateriaConfig
+}
+
+type MateriaConfigFacts struct {
+	Hostname string   `json:"hostname" toml:"hostname"`
+	Roles    []string `json:"roles" toml:"roles"`
+}
+
+func (c *MateriaConfigCollector) Namespace() string {
+	return configFactsNamespace
+}
+
+func (c *MateriaConfigCollector) Validate() error {
+	if c.cfg == nil {
+		return errors.New("need config")
+	}
+	return nil
+}
+
+func (c *MateriaConfigCollector) Collect(_ context.Context, _ *facts.Facts) (any, error) {
+	res := MateriaConfigFacts{
+		Hostname: c.cfg.Hostname,
+		Roles:    c.cfg.Roles,
+	}
+	return res, nil
+}
+
+func ToMateriaConfigFacts(f *facts.Facts) (MateriaConfigFacts, error) {
+	return facts.GetTypedFacts[MateriaConfigFacts](f, configFactsNamespace)
 }
 
 // DEPRECATED: Remove in >=0.8.1
