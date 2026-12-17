@@ -28,6 +28,15 @@ Best effort list of major changes and bugfixes
 - feat: `executor.provenance` config option (default true) to mark when resources are installed by materia outside of materia controlled directories
     - currently adds a drop-in when a systemd unit is installed to add metadata to the unit (what component installed it)
 - feat: enable/disable actions also auto-reload, like systemctl enable/disable
+- feat: server mode socket activation officially supported:
+    - if server mode detects it's been started by a socket it disables the following settings:
+        - `plan_interval`
+        - `update_interval`
+        - `facts_endpoint`
+        - `update_endpoint`
+        - `default` notification type
+    - new `server.idle_timeout` config setting for amount of time (in seconds) to wait before stopping the server again
+    - new `notify.info` notification target
 - deprecated: removed `podman_command` setting and associated features
 - docs: big cleanup
 - chore: add `errortype` linting

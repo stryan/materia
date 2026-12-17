@@ -15,6 +15,7 @@ type NotifyConfig struct {
 const (
 	NotifyUnknown  = "unknown"
 	NotifyDefault  = "default"
+	NotifyInfo     = "info"
 	NotifyUpdate   = "update"
 	NotifyRollback = "rollback"
 )
@@ -22,6 +23,7 @@ const (
 var notifyTypeMap = map[string]string{
 	"unknown":  NotifyUnknown,
 	"default":  NotifyDefault,
+	"info":     NotifyInfo,
 	"update":   NotifyUpdate,
 	"rollback": NotifyRollback,
 }

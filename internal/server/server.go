@@ -7,12 +7,14 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"sync"
 	"syscall"
 	"time"
 
 	"charm.land/log/v2"
 	"github.com/knadh/koanf/v2"
+	"github.com/varlink/go/varlink"
 	"golang.org/x/sync/errgroup"
 	"primamateria.systems/materia/internal/commands"
 	"primamateria.systems/materia/pkg/materia"
@@ -20,6 +22,8 @@ import (
 	"primamateria.systems/materia/pkg/plan"
 	"primamateria.systems/materia/pkg/source"
 )
+
+var ErrIdleServer = errors.New("idle server instance")
 
 type Server struct {
 	syncSecret                   string
@@ -46,6 +50,16 @@ func getHostname(ctx context.Context, m *materia.Materia) (string, error) {
 	return mf.Hostname, nil
 }
 
+func isSocketActivated() bool {
+	pid, err := strconv.Atoi(os.Getenv("LISTEN_PID"))
+	if err != nil || pid != os.Getpid() {
+		return false
+	}
+	// need at least one socket actually passed
+	n, err := strconv.Atoi(os.Getenv("LISTEN_FDS"))
+	return err == nil && n > 0
+}
+
 func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 	ctx, serverClose := context.WithCancelCause(ctx)
 	defer serverClose(nil)
@@ -60,6 +74,21 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 	nc, err := notify.NewConfig(k)
 	if err != nil {
 		return err
+	}
+	timeout := time.Duration(0)
+	if isSocketActivated() {
+		// socket mode disables default notfications, background tasks, and REST API besides health
+		delete(nc.Triggers, notify.NotifyDefault)
+		conf.FactsEndpoint = false
+		conf.UpdateWebhook = false
+		conf.PlanInterval = 0
+		conf.UpdateInterval = 0
+		timeout = time.Duration(conf.IdleTimeout) * time.Second
+		if timeout == 0 {
+			log.Info("no idle timeout set, defaulting to 1 minute")
+			timeout = 1 * time.Minute
+		}
+		log.Info("socket activation mode", "idle_timeout", timeout)
 	}
 	if conf.NotifyWebhook != "" {
 		log.Warn("Server notifications config is deprecated, use the new [notify] config")
@@ -141,9 +170,13 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 
 	g.Go(func() error {
 		log.Infof("starting to listen on varlink socket %v", spath)
-		err := vserv.Listen(gctx, spath, 0)
+		err := vserv.Listen(gctx, spath, timeout)
 		if gctx.Err() != nil { // this is a cancellation error
 			return nil
+		}
+		if errors.Is(err, varlink.ServiceTimeoutError{}) {
+			log.Info("server has been idle for too long, shutting down")
+			return ErrIdleServer
 		}
 		return err
 	})
@@ -192,6 +225,10 @@ func RunServer(ctx context.Context, k *koanf.Koanf, version string) error {
 		log.Warn(err)
 	}
 	gerr := g.Wait()
+	if errors.Is(gerr, ErrIdleServer) {
+		// idle server timeout is not an error state
+		gerr = nil
+	}
 	serv.mu.Lock() // make sure we end everthing sequentially
 	defer serv.mu.Unlock()
 	if cause := context.Cause(ctx); cause != nil && !errors.Is(cause, context.Canceled) {

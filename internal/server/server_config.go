@@ -13,6 +13,7 @@ import (
 type ServerConfig struct {
 	PlanInterval   int    `koanf:"plan_interval" toml:"plan_interval"`
 	UpdateInterval int    `koanf:"update_interval" toml:"update_interval"`
+	IdleTimeout    int    `koanf:"idle_timeout" toml:"idle_timeout"`
 	NotifyWebhook  string `koanf:"notify_webhook" toml:"notify_webhook"`
 	UpdateWebhook  bool   `koanf:"update_webhook" toml:"update_webhook"`
 	FactsEndpoint  bool   `koanf:"facts_endpoint" toml:"facts_endpoint"`
@@ -70,6 +71,7 @@ func (c ServerConfig) HasWebhook() bool {
 
 func (c ServerConfig) String() string {
 	result := "Server Mode\n"
+	result += fmt.Sprintf("Idle timeout: %vs\n", c.IdleTimeout)
 	result += fmt.Sprintf("Plan Interval: %v\n", c.PlanInterval)
 	result += fmt.Sprintf("Update Interval: %v\n", c.UpdateInterval)
 	result += fmt.Sprintf("Varlink Socket: %v\n", c.Socket)
