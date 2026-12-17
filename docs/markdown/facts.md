@@ -10,16 +10,29 @@ Facts are denoted as dotted paths, separated by namespace. For example, `materia
 The following facts are available:
 
 ### host
+
+Facts provided by the host. Available before first sync.
+
 * `hostname`: the hostname for the current host, as provided by the OS
 
 * `interfaces`: The ip addresses associated with the given interface. Used in the format `interface.INTERFACENAME.IPTYPE.ADDRESS_NUMBER`
     For example: `host.interfaces.tailscale0.ip4.0` would return the first IP address associated with the `tailscale0` interface.
 
+### config
+
+Facts provided by the materia configuration. Available before first sync.
+
+* `hostname`: the configured hostname for the host.
+
+* `roles`: The configured roles for the host.
+
 ### materia
 
-* `hostname`: the hostname for the current host, as `materia` sees it (with config overrides).
+Facts resolved at run time, requiring an active Materia manifest and synced source.
 
-* `roles`: what roles are assigned to the host
+* `hostname`: the resolved hostname for the current host, as `materia` sees it (with config overrides).
+
+* `roles`: the resolved roles that are assigned to the host
 
 * `assigned_components`: what components are assigned to the host
 

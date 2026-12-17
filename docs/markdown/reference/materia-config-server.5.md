@@ -18,7 +18,24 @@ materia-config-server - Materia server mode configuration settings
 
 Settings that only apply to Materia when run in server mode (with `materia server`).
 
+### Socket activation
+
+Materia detects when socket activated and adjusts some things accordingly.
+
+The following settings are disabled when socket activated:
+    - `plan_interval`
+    - `update_interval`
+    - `facts_endpoint`
+    - `update_endpoint`
+    - `default` notification type
+
 ## Options
+
+#### `MATERIA_SERVER__IDLE_TIMEOUT`/**server.idle_timeout**
+
+When socket activated, how long in seconds before the server shuts down again.
+
+Defaults to 1 minute when socket activated, 0 when not.
 
 #### `MATERIA_SERVER__UPDATE_INTERVAL`/**server.update_interval**
 
